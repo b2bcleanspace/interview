@@ -250,7 +250,7 @@
   function linkProblem(code) {
     if (code === 'done') return doneScreen(true), true;
     if (code === 'expired') return fatal('Срок действия ссылки истёк. Напишите HR — пришлём новую.', false), true;
-    if (code === 'not_found') return fatal('Ссылка не найдена. Откройте ссылку из письма целиком (без обрезанного конца) или напишите HR.', false), true;
+    if (code === 'not_found') return fatal('Ссылка не найдена. Откройте ссылку из сообщения целиком (без обрезанного конца) или напишите HR.', false), true;
     return false;
   }
 
@@ -281,12 +281,12 @@
   async function load() {
     $('demo-flag').hidden = !DEMO;
     if (!API) {
-      if (!DEMO) return fatal('Ссылка неполная. Откройте ссылку из письма целиком или напишите HR.', false);
+      if (!DEMO) return fatal('Ссылка неполная. Откройте ссылку из сообщения целиком или напишите HR.', false);
       state.questions = CONFIG.DEMO_QUESTIONS.slice();
       renderIntro('Демо-кандидат');
       return show('s-intro');
     }
-    if (!/^[a-z0-9]{20,40}$/.test(TOKEN)) return fatal('Ссылка неполная. Откройте ссылку из письма целиком или напишите HR.', false);
+    if (!/^[a-z0-9]{20,40}$/.test(TOKEN)) return fatal('Ссылка неполная. Откройте ссылку из сообщения целиком или напишите HR.', false);
     let j = null;
     for (let i = 0; i < 3 && !j; i++) {
       try {
