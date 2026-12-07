@@ -156,9 +156,13 @@
 
 <script type="module">
   'use strict';
-  // Голосовой ИИ-HR (ElevenLabs Agents). Ключ ElevenLabs на страницу не попадает: Apps Script выдаёт одноразовую
-  // подписанную ссылку на разговор (агент закрытый), а id разговора сообщается обратно для итога в таблице.
-  const SDK_URL = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.39.1/+esm';
+  // Голосовой ИИ-HR. Retell AI (по умолчанию): звонок создаёт Apps Script, страница получает только одноразовый токен
+  // звонка — ключ Retell сюда не попадает. ElevenLabs (запасной): подписанная ссылка на разговор (агент закрытый),
+  // id разговора сообщается обратно для итога в таблице. Какой из двух — говорит сервер (provider).
+  const SDK_URLS = {
+    retell: 'https://cdn.jsdelivr.net/npm/retell-client-js-sdk@3.0.4/+esm',
+    elevenlabs: 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.39.1/+esm',
+  };
 
   const params = new URLSearchParams(location.search);
   const DEMO = params.has('demo');
@@ -173,7 +177,7 @@
 
   const st = {
     conv: null, attemptsLeft: 3, startedAt: 0, timerId: 0, meterRaf: 0, userEnded: false, ended: false,
-    convReported: '', wakeLock: null, endPayload: null,
+    convReported: '', wakeLock: null, endPayload: null, provider: 'retell',
   };
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -251,11 +255,101 @@
   }
 
   /* ---------- разговор ---------- */
-  let SDK = null;
-  async function loadSdk() {
+  const SDK = {};
+  async function loadSdk(provider) {
     if (DEMO) return null;
-    if (!SDK) SDK = await import(SDK_URL);
-    return SDK;
+    const p = SDK_URLS[provider] ? provider : 'retell';
+    if (!SDK[p]) SDK[p] = await import(SDK_URLS[p]);
+    return SDK[p];
+  }
+
+  // Полоска «Ваш микрофон»: громкость потока, который открыл модуль звонка (второй раз микрофон не открываем —
+  // на iPhone это глушит первый поток).
+  const mic = { stream: null, ctx: null, analyser: null, buf: null };
+  (function hookMic() {
+    const md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) return;
+    const orig = md.getUserMedia.bind(md);
+    md.getUserMedia = async (c) => {
+      const s = await orig(c);
+      try { if (c && c.audio && s.getAudioTracks().length) { mic.stream = s; mic.analyser = null; } } catch (_) { /* не важно */ }
+      return s;
+    };
+  })();
+  function primeAudio() {
+    // по нажатию кнопки: на iPhone звук и анализ громкости запускаются только из действия пользователя
+    try {
+      mic.ctx = mic.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (mic.ctx.state === 'suspended') mic.ctx.resume().catch(() => {});
+    } catch (_) { /* без полоски громкости */ }
+  }
+  function micLevel() {
+    try {
+      if (!mic.stream || !mic.stream.active || !mic.ctx) return 0;
+      if (!mic.analyser) {
+        mic.analyser = mic.ctx.createAnalyser();
+        mic.analyser.fftSize = 512;
+        mic.ctx.createMediaStreamSource(mic.stream).connect(mic.analyser);
+        mic.buf = new Float32Array(mic.analyser.fftSize);
+      }
+      mic.analyser.getFloatTimeDomainData(mic.buf);
+      let sum = 0;
+      for (let i = 0; i < mic.buf.length; i++) sum += mic.buf[i] * mic.buf[i];
+      return Math.sqrt(sum / mic.buf.length);
+    } catch (_) { return 0; }
+  }
+
+  /**
+   * Звонок Retell (токен от Apps Script). Возвращает объект как у ElevenLabs (getInputVolume, endSession), когда связь
+   * установлена; до этого ошибка или 25 с без связи — исключение (кандидат увидит ошибку и сможет начать снова).
+   * «Говорит / слушает» — по громкости голоса ассистента.
+   */
+  function retellSession(sdk, call, cb) {
+    return new Promise((resolve, reject) => {
+      const client = new sdk.RetellWebClient();
+      let connected = false, closed = false, lastVoice = 0, mode = '';
+      const setM = (m) => { if (m !== mode) { mode = m; cb.onModeChange({ mode: m }); } };
+      const vad = setInterval(() => {
+        let v = 0;
+        try { v = client.analyzerComponent ? client.analyzerComponent.calculateVolume() : 0; } catch (_) { v = 0; }
+        if (v > 0.015) lastVoice = Date.now();
+        if (connected) setM(Date.now() - lastVoice < 700 ? 'speaking' : 'listening');
+      }, 120);
+      const stop = () => { clearInterval(vad); clearTimeout(guard); };
+      const fail = (text) => {
+        if (closed) return;
+        closed = true; stop();
+        try { client.stopCall(); } catch (_) { /* уже закрыт */ }
+        reject(new Error(text));
+      };
+      const finish = (reason) => { if (closed) return; closed = true; stop(); cb.onDisconnect({ reason }); };
+      const conv = {
+        getId: () => call.callId,
+        getInputVolume: micLevel,
+        endSession: async () => { try { client.stopCall(); } catch (_) { /* уже закрыт */ } finish('user'); },
+      };
+      const up = () => {
+        if (connected || closed) return;
+        connected = true;
+        setM('listening');
+        cb.onConnect({ conversationId: call.callId });
+        resolve(conv);
+      };
+      client.on('call_started', up);
+      client.on('call_ready', up);
+      client.on('agent_start_talking', () => { lastVoice = Date.now() + 60000; });   // если модуль сообщит сам
+      client.on('agent_stop_talking', () => { lastVoice = 0; });
+      client.on('call_ended', () => { if (connected) finish('ended'); else fail('Звонок не подключился. Проверьте интернет и нажмите «Начать аудиозвонок» ещё раз.'); });
+      client.on('error', (e) => {
+        console.warn('Retell:', e);
+        if (!connected) fail('Не удалось подключиться к звонку. Проверьте интернет и микрофон и попробуйте ещё раз.');
+      });
+      const guard = setTimeout(() => { if (!connected) fail('Звонок не подключился за 25 секунд. Проверьте интернет и попробуйте ещё раз.'); }, 25000);
+      Promise.resolve(client.startCall({
+        accessToken: call.accessToken, callId: call.callId, transport: call.transport || 'gateway',
+        iceServers: call.iceServers && call.iceServers.length ? call.iceServers : undefined, emitRawAudioSamples: true,
+      })).catch((e) => { console.warn('Retell startCall:', e); fail('Не удалось подключиться к звонку. Попробуйте ещё раз.'); });
+    });
   }
 
   async function askMic() {
@@ -313,8 +407,10 @@
     show('s-call');
     try {
       await askMic();
-      const [sdk, start] = await Promise.all([loadSdk().catch(() => { throw new Error('Не загрузился модуль разговора. Проверьте интернет и попробуйте ещё раз.'); }), api({ action: 'voice_start', ua: navigator.userAgent.slice(0, 200) })]);
+      const noSdk = () => { throw new Error('Не загрузился модуль разговора. Проверьте интернет и попробуйте ещё раз.'); };
+      let [sdk, start] = await Promise.all([loadSdk(st.provider).catch(noSdk), api({ action: 'voice_start', ua: navigator.userAgent.slice(0, 200) })]);
       st.attemptsLeft = start.attemptsLeft;
+      if (start.provider && start.provider !== st.provider) { st.provider = start.provider; sdk = await loadSdk(st.provider).catch(noSdk); }
       const cb = {
         onConnect: ({ conversationId }) => {
           $('btn-end').disabled = false;
@@ -323,10 +419,11 @@
           reportConv(conversationId);
         },
         onModeChange: ({ mode }) => setMode(mode),
-        onError: (message) => { console.warn('ElevenLabs:', message); },
+        onError: (message) => { console.warn('ElevenLabs:', message); },   // только ElevenLabs
         onDisconnect: (details) => onDisconnect(details || {}),
       };
       if (DEMO) { st.conv = demoConversation(cb); return; }
+      if (st.provider === 'retell') { st.conv = await retellSession(sdk, start.call, cb); return; }
       st.conv = await sdk.Conversation.startSession(Object.assign({
         signedUrl: start.signedUrl,
         connectionType: 'websocket',
@@ -344,6 +441,7 @@
   }
 
   function reportConv(id) {
+    if (st.provider === 'retell') return;   // id звонка Retell скрипт знает сам
     if (!id || st.convReported === id) return;
     st.convReported = id;
     api({ action: 'voice_conv', conversation_id: id }).catch((e) => console.warn('voice_conv:', e && e.message));
@@ -396,10 +494,11 @@
     $('demo-flag').hidden = !DEMO;
     $('btn-start').onclick = () => {
       if (!$('f-consent').checked) return err('intro-err', 'Отметьте согласие, чтобы начать.');
+      primeAudio();
       startCall();
     };
     $('btn-end').onclick = endByUser;
-    $('btn-resume').onclick = () => startCall();
+    $('btn-resume').onclick = () => { primeAudio(); startCall(); };
     $('btn-finish').onclick = () => sendEnd({ action: 'voice_end', final: true, reason: 'user' });   // связь уже закрыта
     $('btn-save-retry').onclick = () => sendEnd(st.endPayload);
     $('btn-reload').onclick = () => location.reload();
@@ -415,10 +514,11 @@
       if (!info.ok) { if (!linkProblem(info.code)) fatal(info.error || 'Ошибка сервера.'); return; }
       if (info.stage !== 'open') { linkProblem(info.stage); return; }
       st.attemptsLeft = info.attemptsLeft;
+      st.provider = info.provider || 'elevenlabs';
       $('minutes').textContent = info.minutes || '7–10';
       renderAttempts();
       show('s-intro');
-      loadSdk().catch(() => {});   // заранее, пока кандидат читает
+      loadSdk(st.provider).catch(() => {});   // заранее, пока кандидат читает
     } catch (e) {
       fatal('Не удалось загрузить страницу: нет связи с сервером. Проверьте интернет и обновите страницу.');
     }
