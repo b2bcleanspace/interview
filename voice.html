@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0e7c6b">
-<title>Аудиозвонок с HR · B2B Clean Space</title>
+<title>Audio call with HR · B2B Clean Space</title>
 <style>
   :root {
     --bg: #f3f6f7; --card: #ffffff; --ink: #13212c; --muted: #5b6874; --line: #d9e1e6;
@@ -78,78 +78,78 @@
 <main>
   <div class="brand">
     <div class="brand-mark" aria-hidden="true">B2B</div>
-    <div>B2B Clean Space<small>Менеджер по расчетам · аудиозвонок с HR</small></div>
+    <div>B2B Clean Space<small>Estimator · audio call with the HR team</small></div>
   </div>
 
   <!-- 0. Загрузка -->
   <section id="s-loading" class="card center">
     <div class="big-icon"><span class="spinner" style="display:inline-block;width:32px;height:32px"></span></div>
-    <p class="muted">Загружаем…</p>
+    <p class="muted">Loading…</p>
   </section>
 
   <!-- 1. Вступление -->
   <section id="s-intro" class="card" hidden>
-    <h1>Аудиозвонок с HR-командой B2B Clean Space</h1>
-    <p>Спасибо, что записали видеоинтервью! Теперь — короткий аудиозвонок <b>на английском</b> с HR-командой B2B Clean Space, <b id="minutes">7–10</b> минут. <b>Только голос, без видео</b> — камера не нужна. Мы уточним пару деталей и расскажем о компании, роли и оплате, а вы сможете задать свои вопросы.</p>
+    <h1>Audio call with the B2B Clean Space HR team</h1>
+    <p>Thank you for recording your video interview! The next step is a short audio call <b>in English</b> with the B2B Clean Space HR team, <b id="minutes">7–10</b> minutes. <b>Voice only, no video</b> — you don't need a camera. We'll clarify a couple of details and tell you about the company, the role and the payment, and you can ask your own questions.</p>
     <ul class="tips">
-      <li>Найдите тихое место, где вас никто не отвлечёт.</li>
-      <li>Лучше в наушниках с микрофоном — так вас лучше слышно.</li>
-      <li>Нужен стабильный интернет. Телефон или компьютер — подойдёт любой.</li>
-      <li>Когда браузер спросит про микрофон — нажмите «Разрешить».</li>
-      <li>Говорите обычным темпом; дождитесь, пока собеседник договорит.</li>
-      <li id="tip-attempts">Если связь прервётся, разговор можно начать заново (осталось попыток: <b id="attempts">3</b>).</li>
+      <li>Find a quiet place where nobody will distract you.</li>
+      <li>Headphones with a microphone are best — we'll hear you more clearly.</li>
+      <li>You need a stable internet connection. A phone or a computer — either is fine.</li>
+      <li>When your browser asks about the microphone, tap “Allow”.</li>
+      <li>Speak at your normal pace and let the other side finish before you answer.</li>
+      <li id="tip-attempts">If the connection drops, you can start the call again (attempts left: <b id="attempts">3</b>).</li>
     </ul>
     <label class="check">
       <input id="f-consent" type="checkbox">
-      <span>Я знаю, что звонок ведёт ИИ-ассистент HR, а запись разговора потом слушает HR, и согласен(на), что B2B Clean Space запишет разговор и использует его только для рассмотрения моей кандидатуры.</span>
+      <span>I agree that B2B Clean Space will record this call and use the recording only to review my application.</span>
     </label>
     <div id="intro-err" class="error" hidden></div>
-    <button id="btn-start" class="btn" type="button">Начать аудиозвонок</button>
+    <button id="btn-start" class="btn" type="button">Start audio call</button>
   </section>
 
   <!-- 2. Разговор -->
   <section id="s-call" class="card center" hidden>
     <div class="orb-wrap"><div id="orb" class="orb connecting" aria-hidden="true">🎧</div></div>
-    <p id="mode" class="mode">Подключаемся…</p>
+    <p id="mode" class="mode">Connecting…</p>
     <p id="timer" class="timer">0:00</p>
-    <div class="meter"><span>Ваш микрофон</span><span class="bar"><i id="meter"></i></span></div>
-    <p class="muted" id="call-hint">Говорите на английском. Если не расслышали вопрос — попросите повторить: «Could you repeat, please?»</p>
+    <div class="meter"><span>Your microphone</span><span class="bar"><i id="meter"></i></span></div>
+    <p class="muted" id="call-hint">If you didn't catch a question, just ask: “Could you repeat, please?”</p>
     <div id="call-err" class="error" hidden></div>
-    <button id="btn-end" class="btn end" type="button" disabled>Завершить разговор</button>
+    <button id="btn-end" class="btn end" type="button" disabled>End call</button>
   </section>
 
   <!-- 3. Связь прервалась -->
   <section id="s-dropped" class="card" hidden>
-    <h2>Связь прервалась</h2>
-    <p id="dropped-text">Ничего страшного: разговор можно начать заново по этой же ссылке.</p>
+    <h2>The connection was lost</h2>
+    <p id="dropped-text">No worries — you can start the call again with the same link.</p>
     <p class="muted" id="dropped-left"></p>
     <div class="stack">
-      <button id="btn-resume" class="btn" type="button">Продолжить разговор</button>
-      <button id="btn-finish" class="btn secondary" type="button">Завершить</button>
+      <button id="btn-resume" class="btn" type="button">Continue the call</button>
+      <button id="btn-finish" class="btn secondary" type="button">Finish</button>
     </div>
   </section>
 
   <!-- 4. Сохранение -->
   <section id="s-saving" class="card center" hidden>
     <div class="big-icon"><span class="spinner" style="display:inline-block;width:36px;height:36px"></span></div>
-    <h2>Сохраняем разговор…</h2>
+    <h2>Saving the call…</h2>
     <div id="save-err" class="error" hidden></div>
-    <button id="btn-save-retry" class="btn" type="button" hidden>Попробовать ещё раз</button>
+    <button id="btn-save-retry" class="btn" type="button" hidden>Try again</button>
   </section>
 
   <!-- 5. Готово -->
   <section id="s-done" class="card center" hidden>
     <div class="big-icon" aria-hidden="true">✅</div>
-    <h1 id="done-title">Спасибо за разговор!</h1>
-    <p id="done-text">Наша команда HR изучит разговор. Если вы пройдёте на следующий этап — основное собеседование с HR, — вам пришлют приглашение с датой и временем.</p>
-    <p class="muted">Страницу можно закрыть.</p>
+    <h1 id="done-title">Thank you for the call!</h1>
+    <p id="done-text">Our HR team will review the call. If you move on to the next step, you'll receive an invitation with the date and time.</p>
+    <p class="muted">You can close this page now.</p>
   </section>
 
   <!-- 6. Ошибка -->
   <section id="s-fatal" class="card" hidden>
-    <h2>Не получилось</h2>
+    <h2>Something went wrong</h2>
     <div id="fatal-text" class="error"></div>
-    <button id="btn-reload" class="btn secondary" type="button">Обновить страницу</button>
+    <button id="btn-reload" class="btn secondary" type="button">Reload the page</button>
   </section>
 </main>
 <div id="demo-flag" class="demo-flag" hidden>DEMO</div>
@@ -188,17 +188,17 @@
   function fatal(text, canReload = true) { $('fatal-text').textContent = text; $('btn-reload').hidden = !canReload; show('s-fatal'); }
   function done(already) {
     if (already) {
-      $('done-title').textContent = 'Разговор уже пройден';
-      $('done-text').textContent = 'Разговор по этой ссылке уже завершён. Спасибо! Если вы пройдёте на следующий этап, вам пришлют приглашение с датой и временем.';
+      $('done-title').textContent = 'This call is already complete';
+      $('done-text').textContent = 'The call for this link has already been completed. Thank you! If you move on to the next step, you\'ll receive an invitation with the date and time.';
     }
     show('s-done');
   }
   function linkProblem(code) {
     if (code === 'done') return done(true), true;
-    if (code === 'expired') return fatal('Срок действия ссылки истёк. Напишите HR — пришлём новую.', false), true;
-    if (code === 'limit') return fatal('Попытки начать разговор закончились. Напишите HR, если нужна помощь.', false), true;
-    if (code === 'not_found') return fatal('Ссылка не найдена. Откройте ссылку из сообщения целиком (без обрезанного конца) или напишите HR.', false), true;
-    if (code === 'setup') return fatal('Звонок ещё не настроен. Попробуйте позже или напишите HR.', true), true;
+    if (code === 'expired') return fatal('This link has expired. Message HR and we\'ll send you a new one.', false), true;
+    if (code === 'limit') return fatal('There are no attempts left to start the call. Message HR if you need help.', false), true;
+    if (code === 'not_found') return fatal('Link not found. Open the full link from the message (make sure it isn\'t cut off) or message HR.', false), true;
+    if (code === 'setup') return fatal('The call isn\'t set up yet. Please try again later or message HR.', true), true;
     return false;
   }
 
@@ -217,8 +217,8 @@
         const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, redirect: 'follow' });
         const t = await r.text();
         let j;
-        try { j = JSON.parse(t); } catch (_) { throw new Error('неожиданный ответ сервера (HTTP ' + r.status + ')'); }
-        if (!j.ok) { const e = new Error(j.error || 'ошибка сервера'); e.fatal = true; e.code = j.code; throw e; }
+        try { j = JSON.parse(t); } catch (_) { throw new Error('unexpected server response (HTTP ' + r.status + ')'); }
+        if (!j.ok) { const e = new Error(j.error || 'server error'); e.fatal = true; e.code = j.code; throw e; }
         return j;
       } catch (e) {
         lastErr = e;
@@ -339,23 +339,23 @@
       client.on('call_ready', up);
       client.on('agent_start_talking', () => { lastVoice = Date.now() + 60000; });   // если модуль сообщит сам
       client.on('agent_stop_talking', () => { lastVoice = 0; });
-      client.on('call_ended', () => { if (connected) finish('ended'); else fail('Звонок не подключился. Проверьте интернет и нажмите «Начать аудиозвонок» ещё раз.'); });
+      client.on('call_ended', () => { if (connected) finish('ended'); else fail('The call didn\'t connect. Check your internet connection and tap “Start audio call” again.'); });
       client.on('error', (e) => {
         console.warn('Retell:', e);
-        if (!connected) fail('Не удалось подключиться к звонку. Проверьте интернет и микрофон и попробуйте ещё раз.');
+        if (!connected) fail('Couldn\'t connect to the call. Check your internet connection and microphone and try again.');
       });
-      const guard = setTimeout(() => { if (!connected) fail('Звонок не подключился за 25 секунд. Проверьте интернет и попробуйте ещё раз.'); }, 25000);
+      const guard = setTimeout(() => { if (!connected) fail('The call didn\'t connect within 25 seconds. Check your internet connection and try again.'); }, 25000);
       Promise.resolve(client.startCall({
         accessToken: call.accessToken, callId: call.callId, transport: call.transport || 'gateway',
         iceServers: call.iceServers && call.iceServers.length ? call.iceServers : undefined, emitRawAudioSamples: true,
-      })).catch((e) => { console.warn('Retell startCall:', e); fail('Не удалось подключиться к звонку. Попробуйте ещё раз.'); });
+      })).catch((e) => { console.warn('Retell startCall:', e); fail('Couldn\'t connect to the call. Please try again.'); });
     });
   }
 
   async function askMic() {
     if (DEMO) return;   // демо: разговор имитируется, микрофон не нужен
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error('Этот браузер не даёт доступ к микрофону. Откройте ссылку в Chrome или Safari (не во встроенном браузере мессенджера).');
+      throw new Error('This browser doesn\'t give access to the microphone. Open the link in Chrome or Safari (not in a messenger\'s built-in browser).');
     }
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -363,17 +363,17 @@
     } catch (e) {
       const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
       throw new Error(denied
-        ? 'Нет доступа к микрофону. Разрешите микрофон для этой страницы (значок замка или «аА» в адресной строке) и нажмите «Начать аудиозвонок» ещё раз.'
-        : 'Микрофон не найден или занят другой программой. Подключите микрофон или закройте другие звонки и попробуйте ещё раз.');
+        ? 'No access to the microphone. Allow the microphone for this page (the lock or “aA” icon in the address bar) and tap “Start audio call” again.'
+        : 'Microphone not found or busy in another app. Connect a microphone or close other calls and try again.');
     }
   }
 
   function setMode(mode) {
     const orb = $('orb');
     orb.classList.remove('connecting', 'speaking', 'listening');
-    if (mode === 'speaking') { orb.classList.add('speaking'); orb.textContent = '🗣️'; $('mode').textContent = 'Говорит HR…'; }
-    else if (mode === 'listening') { orb.classList.add('listening'); orb.textContent = '🎙️'; $('mode').textContent = 'Слушаю вас…'; }
-    else { orb.classList.add('connecting'); orb.textContent = '🎧'; $('mode').textContent = 'Подключаемся…'; }
+    if (mode === 'speaking') { orb.classList.add('speaking'); orb.textContent = '🗣️'; $('mode').textContent = 'HR is speaking…'; }
+    else if (mode === 'listening') { orb.classList.add('listening'); orb.textContent = '🎙️'; $('mode').textContent = 'Listening to you…'; }
+    else { orb.classList.add('connecting'); orb.textContent = '🎧'; $('mode').textContent = 'Connecting…'; }
   }
   function startTicker() {
     st.startedAt = Date.now();
@@ -407,7 +407,7 @@
     show('s-call');
     try {
       await askMic();
-      const noSdk = () => { throw new Error('Не загрузился модуль разговора. Проверьте интернет и попробуйте ещё раз.'); };
+      const noSdk = () => { throw new Error('The call module didn\'t load. Check your internet connection and try again.'); };
       let [sdk, start] = await Promise.all([loadSdk(st.provider).catch(noSdk), api({ action: 'voice_start', ua: navigator.userAgent.slice(0, 200) })]);
       st.attemptsLeft = start.attemptsLeft;
       if (start.provider && start.provider !== st.provider) { st.provider = start.provider; sdk = await loadSdk(st.provider).catch(noSdk); }
@@ -435,7 +435,9 @@
       stopTicker();
       if (e && e.code && linkProblem(e.code)) return;
       show('s-intro');
-      err('intro-err', (e && e.message) || 'Не удалось начать разговор. Попробуйте ещё раз.');
+      err('intro-err', (e && e.code === 'unavailable')   // текст сервера по-русски — кандидату по-английски
+        ? 'Couldn\'t start the call. Please try again in a minute; if it still doesn\'t work, message HR.'
+        : (e && e.message) || 'Couldn\'t start the call. Please try again.');
       if (st.attemptsLeft !== undefined) renderAttempts();
     }
   }
@@ -467,17 +469,17 @@
       const r = await api(payload);
       if (r.final) return done(false);
       st.attemptsLeft = r.attemptsLeft;
-      $('dropped-left').textContent = 'Осталось попыток: ' + r.attemptsLeft + '.';
+      $('dropped-left').textContent = 'Attempts left: ' + r.attemptsLeft + '.';
       show('s-dropped');
     } catch (e) {
       if (e && e.code && linkProblem(e.code)) return;
-      err('save-err', 'Не получилось сохранить: ' + ((e && e.message) || 'нет связи') + '. Проверьте интернет и нажмите «Попробовать ещё раз».');
+      err('save-err', 'Couldn\'t save: ' + ((e && e.message) || 'no connection') + '. Check your internet connection and tap “Try again”.');
       $('btn-save-retry').hidden = false;
     }
   }
 
   async function endByUser() {
-    if (!confirm('Завершить разговор? Начать его заново будет нельзя.')) return;
+    if (!confirm('End the call? You won\'t be able to start it again.')) return;
     st.userEnded = true;
     $('btn-end').disabled = true;
     try { if (st.conv) await st.conv.endSession(); } catch (_) { /* уже закрыт */ }
@@ -493,7 +495,7 @@
   async function init() {
     $('demo-flag').hidden = !DEMO;
     $('btn-start').onclick = () => {
-      if (!$('f-consent').checked) return err('intro-err', 'Отметьте согласие, чтобы начать.');
+      if (!$('f-consent').checked) return err('intro-err', 'Please tick the consent box to start.');
       primeAudio();
       startCall();
     };
@@ -505,13 +507,13 @@
     window.addEventListener('pagehide', () => { if (st.conv && !st.ended) beaconEnd('closed'); });
 
     if (DEMO && !API) { st.attemptsLeft = 3; renderAttempts(); return show('s-intro'); }
-    if (!TOKEN || !API) return fatal('Ссылка неполная. Откройте ссылку из сообщения целиком или напишите HR.', false);
+    if (!TOKEN || !API) return fatal('The link is incomplete. Open the full link from the message or message HR.', false);
     try {
       let info;
       for (let i = 0; i < 3; i++) {
         try { info = await getInfo(); break; } catch (e) { if (i === 2) throw e; await sleep(1500 * (i + 1)); }
       }
-      if (!info.ok) { if (!linkProblem(info.code)) fatal(info.error || 'Ошибка сервера.'); return; }
+      if (!info.ok) { if (!linkProblem(info.code)) fatal(info.error || 'Server error.'); return; }
       if (info.stage !== 'open') { linkProblem(info.stage); return; }
       st.attemptsLeft = info.attemptsLeft;
       st.provider = info.provider || 'elevenlabs';
@@ -520,7 +522,7 @@
       show('s-intro');
       loadSdk(st.provider).catch(() => {});   // заранее, пока кандидат читает
     } catch (e) {
-      fatal('Не удалось загрузить страницу: нет связи с сервером. Проверьте интернет и обновите страницу.');
+      fatal('Couldn\'t load the page: no connection to the server. Check your internet connection and reload the page.');
     }
   }
   init();
