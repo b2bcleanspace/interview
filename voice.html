@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e7c6b">
+<title>Аудиозвонок с HR · B2B Clean Space</title>
+<style>
+  :root {
+    --bg: #f3f6f7; --card: #ffffff; --ink: #13212c; --muted: #5b6874; --line: #d9e1e6;
+    --accent: #0e7c6b; --accent-2: #0b6658; --accent-soft: #e3f3f0;
+    --danger: #b3261e; --danger-soft: #fdecea; --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 14px 14px calc(28px + env(safe-area-inset-bottom)); }
+  .brand { display: flex; align-items: center; gap: 10px; margin: 4px 2px 14px; font-weight: 650; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff;
+    display: grid; place-items: center; font-size: 14px; letter-spacing: .5px; flex: none;
+  }
+  .brand small { display: block; font-weight: 450; color: var(--muted); font-size: 13px; line-height: 1.2; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  h1 { font-size: 22px; line-height: 1.25; margin: 0 0 8px; text-wrap: balance; }
+  h2 { font-size: 19px; line-height: 1.3; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  ul.tips { margin: 4px 0 16px; padding-left: 20px; color: var(--muted); font-size: 15px; }
+  ul.tips li { margin: 3px 0; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); margin: 6px 0 16px; }
+  .check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    padding: 14px 16px; border: 0; border-radius: 12px; font: inherit; font-weight: 650;
+    cursor: pointer; background: var(--accent); color: #fff; min-height: 52px;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .5; cursor: default; transform: none; }
+  .btn.secondary { background: var(--accent-soft); color: var(--accent-2); }
+  .btn.end { background: var(--danger-soft); color: var(--danger); }
+  .stack > * + * { margin-top: 10px; }
+  .error { background: var(--danger-soft); color: var(--danger); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 0 0 12px; }
+  .note { background: var(--accent-soft); color: var(--accent-2); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 0 0 14px; }
+  .spinner {
+    width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor;
+    border-right-color: transparent; animation: spin .8s linear infinite; flex: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .center { text-align: center; }
+  .big-icon { font-size: 44px; line-height: 1; margin: 6px 0 10px; }
+  /* Разговор: круг «ассистент говорит / слушает» */
+  .orb-wrap { display: grid; place-items: center; height: 220px; margin: 4px 0 8px; }
+  .orb {
+    width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #3fb39f, var(--accent) 60%, var(--accent-2));
+    color: #fff; font-size: 46px; box-shadow: 0 0 0 0 rgba(14,124,107,.35); transition: transform .12s linear;
+  }
+  .orb.speaking { animation: pulse 1.4s ease-out infinite; }
+  .orb.listening { background: radial-gradient(circle at 35% 30%, #ffffff, #e3f3f0 55%, #c7e6df); color: var(--accent-2); border: 2px solid var(--accent); }
+  .orb.connecting { opacity: .55; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(14,124,107,.35); } 100% { box-shadow: 0 0 0 34px rgba(14,124,107,0); } }
+  .mode { font-size: 18px; font-weight: 650; margin: 0 0 4px; }
+  .timer { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+  .meter { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .meter .bar { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .meter .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .08s linear; }
+  .demo-flag { position: fixed; right: 8px; bottom: 8px; font: 600 11px/1 system-ui; background: #ffd54f; color: #222; padding: 5px 8px; border-radius: 6px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">B2B</div>
+    <div>B2B Clean Space<small>Менеджер по расчетам · аудиозвонок с HR</small></div>
+  </div>
+
+  <!-- 0. Загрузка -->
+  <section id="s-loading" class="card center">
+    <div class="big-icon"><span class="spinner" style="display:inline-block;width:32px;height:32px"></span></div>
+    <p class="muted">Загружаем…</p>
+  </section>
+
+  <!-- 1. Вступление -->
+  <section id="s-intro" class="card" hidden>
+    <h1>Аудиозвонок с HR-командой B2B Clean Space</h1>
+    <p>Спасибо, что записали видеоинтервью! Теперь — короткий аудиозвонок <b>на английском</b> с HR-командой B2B Clean Space, <b id="minutes">7–10</b> минут. <b>Только голос, без видео</b> — камера не нужна. Мы уточним пару деталей и расскажем о компании, роли и оплате, а вы сможете задать свои вопросы.</p>
+    <ul class="tips">
+      <li>Найдите тихое место, где вас никто не отвлечёт.</li>
+      <li>Лучше в наушниках с микрофоном — так вас лучше слышно.</li>
+      <li>Нужен стабильный интернет. Телефон или компьютер — подойдёт любой.</li>
+      <li>Когда браузер спросит про микрофон — нажмите «Разрешить».</li>
+      <li>Говорите обычным темпом; дождитесь, пока собеседник договорит.</li>
+      <li id="tip-attempts">Если связь прервётся, разговор можно начать заново (осталось попыток: <b id="attempts">3</b>).</li>
+    </ul>
+    <label class="check">
+      <input id="f-consent" type="checkbox">
+      <span>Я знаю, что звонок ведёт ИИ-ассистент HR, а запись разговора потом слушает HR, и согласен(на), что B2B Clean Space запишет разговор и использует его только для рассмотрения моей кандидатуры.</span>
+    </label>
+    <div id="intro-err" class="error" hidden></div>
+    <button id="btn-start" class="btn" type="button">Начать аудиозвонок</button>
+  </section>
+
+  <!-- 2. Разговор -->
+  <section id="s-call" class="card center" hidden>
+    <div class="orb-wrap"><div id="orb" class="orb connecting" aria-hidden="true">🎧</div></div>
+    <p id="mode" class="mode">Подключаемся…</p>
+    <p id="timer" class="timer">0:00</p>
+    <div class="meter"><span>Ваш микрофон</span><span class="bar"><i id="meter"></i></span></div>
+    <p class="muted" id="call-hint">Говорите на английском. Если не расслышали вопрос — попросите повторить: «Could you repeat, please?»</p>
+    <div id="call-err" class="error" hidden></div>
+    <button id="btn-end" class="btn end" type="button" disabled>Завершить разговор</button>
+  </section>
+
+  <!-- 3. Связь прервалась -->
+  <section id="s-dropped" class="card" hidden>
+    <h2>Связь прервалась</h2>
+    <p id="dropped-text">Ничего страшного: разговор можно начать заново по этой же ссылке.</p>
+    <p class="muted" id="dropped-left"></p>
+    <div class="stack">
+      <button id="btn-resume" class="btn" type="button">Продолжить разговор</button>
+      <button id="btn-finish" class="btn secondary" type="button">Завершить</button>
+    </div>
+  </section>
+
+  <!-- 4. Сохранение -->
+  <section id="s-saving" class="card center" hidden>
+    <div class="big-icon"><span class="spinner" style="display:inline-block;width:36px;height:36px"></span></div>
+    <h2>Сохраняем разговор…</h2>
+    <div id="save-err" class="error" hidden></div>
+    <button id="btn-save-retry" class="btn" type="button" hidden>Попробовать ещё раз</button>
+  </section>
+
+  <!-- 5. Готово -->
+  <section id="s-done" class="card center" hidden>
+    <div class="big-icon" aria-hidden="true">✅</div>
+    <h1 id="done-title">Спасибо за разговор!</h1>
+    <p id="done-text">Наша команда HR изучит разговор. Если вы пройдёте на следующий этап — основное собеседование с HR, — вам пришлют приглашение с датой и временем.</p>
+    <p class="muted">Страницу можно закрыть.</p>
+  </section>
+
+  <!-- 6. Ошибка -->
+  <section id="s-fatal" class="card" hidden>
+    <h2>Не получилось</h2>
+    <div id="fatal-text" class="error"></div>
+    <button id="btn-reload" class="btn secondary" type="button">Обновить страницу</button>
+  </section>
+</main>
+<div id="demo-flag" class="demo-flag" hidden>DEMO</div>
+
+<script type="module">
+  'use strict';
+  // Голосовой ИИ-HR (ElevenLabs Agents). Ключ ElevenLabs на страницу не попадает: Apps Script выдаёт одноразовую
+  // подписанную ссылку на разговор (агент закрытый), а id разговора сообщается обратно для итога в таблице.
+  const SDK_URL = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.39.1/+esm';
+
+  const params = new URLSearchParams(location.search);
+  const DEMO = params.has('demo');
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const TOKEN = (params.get('t') || '').trim().toLowerCase();
+  let API = '';
+  const dep = params.get('s') || '';
+  if (/^[A-Za-z0-9_-]{20,140}$/.test(dep)) API = 'https://script.google.com/macros/s/' + dep + '/exec';
+  if (LOCAL && params.get('api')) API = params.get('api');   // локальный стенд
+  const $ = (id) => document.getElementById(id);
+  const SCREENS = ['s-loading', 's-intro', 's-call', 's-dropped', 's-saving', 's-done', 's-fatal'];
+
+  const st = {
+    conv: null, attemptsLeft: 3, startedAt: 0, timerId: 0, meterRaf: 0, userEnded: false, ended: false,
+    convReported: '', wakeLock: null, endPayload: null,
+  };
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const fmt = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function show(id) { SCREENS.forEach((s) => { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
+  function err(id, text) { const el = $(id); el.textContent = text; el.hidden = false; }
+  function clearErr(id) { const el = $(id); el.textContent = ''; el.hidden = true; }
+  function fatal(text, canReload = true) { $('fatal-text').textContent = text; $('btn-reload').hidden = !canReload; show('s-fatal'); }
+  function done(already) {
+    if (already) {
+      $('done-title').textContent = 'Разговор уже пройден';
+      $('done-text').textContent = 'Разговор по этой ссылке уже завершён. Спасибо! Если вы пройдёте на следующий этап, вам пришлют приглашение с датой и временем.';
+    }
+    show('s-done');
+  }
+  function linkProblem(code) {
+    if (code === 'done') return done(true), true;
+    if (code === 'expired') return fatal('Срок действия ссылки истёк. Напишите HR — пришлём новую.', false), true;
+    if (code === 'limit') return fatal('Попытки начать разговор закончились. Напишите HR, если нужна помощь.', false), true;
+    if (code === 'not_found') return fatal('Ссылка не найдена. Откройте ссылку из сообщения целиком (без обрезанного конца) или напишите HR.', false), true;
+    if (code === 'setup') return fatal('Звонок ещё не настроен. Попробуйте позже или напишите HR.', true), true;
+    return false;
+  }
+
+  /* ---------- сервер (Apps Script) ---------- */
+  async function getInfo() {
+    const r = await fetch(API + (API.includes('?') ? '&' : '?') + 'action=voice&t=' + encodeURIComponent(TOKEN), { redirect: 'follow' });
+    return JSON.parse(await r.text());
+  }
+  async function api(payload, attempts = 3) {
+    const body = JSON.stringify(Object.assign({ t: TOKEN }, payload));
+    if (!API) { await sleep(500); return demoApi(payload); }   // ?demo=1 без сервера
+    let lastErr;
+    for (let i = 0; i < attempts; i++) {
+      try {
+        // text/plain — «простой» запрос без preflight: Apps Script не отвечает на OPTIONS.
+        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, redirect: 'follow' });
+        const t = await r.text();
+        let j;
+        try { j = JSON.parse(t); } catch (_) { throw new Error('неожиданный ответ сервера (HTTP ' + r.status + ')'); }
+        if (!j.ok) { const e = new Error(j.error || 'ошибка сервера'); e.fatal = true; e.code = j.code; throw e; }
+        return j;
+      } catch (e) {
+        lastErr = e;
+        if (e.fatal) break;
+        await sleep(1500 * (i + 1));
+      }
+    }
+    throw lastErr;
+  }
+  function beaconEnd(reason) {
+    // Вкладку закрыли посреди разговора: сервер узнает сразу (без ответа). Разговор можно будет продолжить по ссылке.
+    if (!API || st.ended) return;
+    try { navigator.sendBeacon(API, new Blob([JSON.stringify({ t: TOKEN, action: 'voice_end', final: false, reason })], { type: 'text/plain;charset=utf-8' })); } catch (_) { /* не важно */ }
+  }
+
+  /* ---------- демо (?demo=1): разговор имитируется; без сервера — и ответы сервера ---------- */
+  let demoAttempts = 3;
+  function demoApi(p) {
+    if (p.action === 'voice_start') { demoAttempts--; return { ok: true, demo: true, attemptsLeft: demoAttempts, dynamicVariables: {} }; }
+    if (p.action === 'voice_end') return { ok: true, final: p.final || demoAttempts <= 0, attemptsLeft: demoAttempts };
+    return { ok: true };
+  }
+  function demoConversation(cb) {
+    // Имитация: ассистент говорит 4 с, слушает 4 с; «Завершить» — конец.
+    let mode = 'speaking', t = 0, closed = false;
+    setTimeout(() => cb.onConnect && cb.onConnect({ conversationId: 'demo_conversation' }), 300);
+    const id = setInterval(() => { if (closed) return; t++; if (t % 4 === 0) { mode = mode === 'speaking' ? 'listening' : 'speaking'; cb.onModeChange({ mode }); } }, 1000);
+    cb.onModeChange({ mode });
+    return {
+      getId: () => 'demo_conversation',
+      getInputVolume: () => (mode === 'listening' ? Math.random() * 0.6 : 0.05),
+      endSession: async () => { if (closed) return; closed = true; clearInterval(id); cb.onDisconnect({ reason: 'user' }); },
+    };
+  }
+
+  /* ---------- разговор ---------- */
+  let SDK = null;
+  async function loadSdk() {
+    if (DEMO) return null;
+    if (!SDK) SDK = await import(SDK_URL);
+    return SDK;
+  }
+
+  async function askMic() {
+    if (DEMO) return;   // демо: разговор имитируется, микрофон не нужен
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('Этот браузер не даёт доступ к микрофону. Откройте ссылку в Chrome или Safari (не во встроенном браузере мессенджера).');
+    }
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      s.getTracks().forEach((t) => t.stop());   // доступ получен; разговор откроет микрофон сам
+    } catch (e) {
+      const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+      throw new Error(denied
+        ? 'Нет доступа к микрофону. Разрешите микрофон для этой страницы (значок замка или «аА» в адресной строке) и нажмите «Начать аудиозвонок» ещё раз.'
+        : 'Микрофон не найден или занят другой программой. Подключите микрофон или закройте другие звонки и попробуйте ещё раз.');
+    }
+  }
+
+  function setMode(mode) {
+    const orb = $('orb');
+    orb.classList.remove('connecting', 'speaking', 'listening');
+    if (mode === 'speaking') { orb.classList.add('speaking'); orb.textContent = '🗣️'; $('mode').textContent = 'Говорит HR…'; }
+    else if (mode === 'listening') { orb.classList.add('listening'); orb.textContent = '🎙️'; $('mode').textContent = 'Слушаю вас…'; }
+    else { orb.classList.add('connecting'); orb.textContent = '🎧'; $('mode').textContent = 'Подключаемся…'; }
+  }
+  function startTicker() {
+    st.startedAt = Date.now();
+    clearInterval(st.timerId);
+    st.timerId = setInterval(() => { $('timer').textContent = fmt((Date.now() - st.startedAt) / 1000); }, 500);
+    const tick = () => {
+      let v = 0;
+      try { v = st.conv && st.conv.getInputVolume ? st.conv.getInputVolume() : 0; } catch (_) { v = 0; }
+      $('meter').style.width = Math.min(100, Math.round(Math.sqrt(Math.max(0, v)) * 140)) + '%';
+      st.meterRaf = requestAnimationFrame(tick);
+    };
+    cancelAnimationFrame(st.meterRaf);
+    st.meterRaf = requestAnimationFrame(tick);
+  }
+  function stopTicker() { clearInterval(st.timerId); cancelAnimationFrame(st.meterRaf); $('meter').style.width = '0%'; }
+  async function keepAwake(on) {
+    try {
+      if (on && 'wakeLock' in navigator && !st.wakeLock) st.wakeLock = await navigator.wakeLock.request('screen');
+      if (!on && st.wakeLock) { await st.wakeLock.release(); st.wakeLock = null; }
+    } catch (_) { /* экран может погаснуть — не страшно */ }
+  }
+
+  async function startCall() {
+    clearErr('intro-err');
+    clearErr('call-err');
+    st.userEnded = false;
+    st.ended = false;
+    setMode('connecting');
+    $('btn-end').disabled = true;
+    $('timer').textContent = '0:00';
+    show('s-call');
+    try {
+      await askMic();
+      const [sdk, start] = await Promise.all([loadSdk().catch(() => { throw new Error('Не загрузился модуль разговора. Проверьте интернет и попробуйте ещё раз.'); }), api({ action: 'voice_start', ua: navigator.userAgent.slice(0, 200) })]);
+      st.attemptsLeft = start.attemptsLeft;
+      const cb = {
+        onConnect: ({ conversationId }) => {
+          $('btn-end').disabled = false;
+          startTicker();
+          keepAwake(true);
+          reportConv(conversationId);
+        },
+        onModeChange: ({ mode }) => setMode(mode),
+        onError: (message) => { console.warn('ElevenLabs:', message); },
+        onDisconnect: (details) => onDisconnect(details || {}),
+      };
+      if (DEMO) { st.conv = demoConversation(cb); return; }
+      st.conv = await sdk.Conversation.startSession(Object.assign({
+        signedUrl: start.signedUrl,
+        connectionType: 'websocket',
+        dynamicVariables: start.dynamicVariables,
+      }, cb));
+      const id = st.conv.getId && st.conv.getId();
+      if (id) reportConv(id);
+    } catch (e) {
+      stopTicker();
+      if (e && e.code && linkProblem(e.code)) return;
+      show('s-intro');
+      err('intro-err', (e && e.message) || 'Не удалось начать разговор. Попробуйте ещё раз.');
+      if (st.attemptsLeft !== undefined) renderAttempts();
+    }
+  }
+
+  function reportConv(id) {
+    if (!id || st.convReported === id) return;
+    st.convReported = id;
+    api({ action: 'voice_conv', conversation_id: id }).catch((e) => console.warn('voice_conv:', e && e.message));
+  }
+
+  async function onDisconnect(details) {
+    if (st.ended) return;
+    st.ended = true;
+    stopTicker();
+    keepAwake(false);
+    st.conv = null;
+    const final = st.userEnded || details.reason === 'agent';
+    const reason = st.userEnded ? 'user' : (details.reason || 'error');
+    await sendEnd({ action: 'voice_end', final, reason });
+  }
+
+  async function sendEnd(payload) {
+    st.endPayload = payload;
+    show('s-saving');
+    clearErr('save-err');
+    $('btn-save-retry').hidden = true;
+    try {
+      const r = await api(payload);
+      if (r.final) return done(false);
+      st.attemptsLeft = r.attemptsLeft;
+      $('dropped-left').textContent = 'Осталось попыток: ' + r.attemptsLeft + '.';
+      show('s-dropped');
+    } catch (e) {
+      if (e && e.code && linkProblem(e.code)) return;
+      err('save-err', 'Не получилось сохранить: ' + ((e && e.message) || 'нет связи') + '. Проверьте интернет и нажмите «Попробовать ещё раз».');
+      $('btn-save-retry').hidden = false;
+    }
+  }
+
+  async function endByUser() {
+    if (!confirm('Завершить разговор? Начать его заново будет нельзя.')) return;
+    st.userEnded = true;
+    $('btn-end').disabled = true;
+    try { if (st.conv) await st.conv.endSession(); } catch (_) { /* уже закрыт */ }
+    if (!st.ended) onDisconnect({ reason: 'user' });   // если SDK не вызвал onDisconnect
+  }
+
+  function renderAttempts() {
+    $('attempts').textContent = st.attemptsLeft;
+    $('tip-attempts').hidden = st.attemptsLeft <= 1;
+  }
+
+  /* ---------- старт страницы ---------- */
+  async function init() {
+    $('demo-flag').hidden = !DEMO;
+    $('btn-start').onclick = () => {
+      if (!$('f-consent').checked) return err('intro-err', 'Отметьте согласие, чтобы начать.');
+      startCall();
+    };
+    $('btn-end').onclick = endByUser;
+    $('btn-resume').onclick = () => startCall();
+    $('btn-finish').onclick = () => sendEnd({ action: 'voice_end', final: true, reason: 'user' });   // связь уже закрыта
+    $('btn-save-retry').onclick = () => sendEnd(st.endPayload);
+    $('btn-reload').onclick = () => location.reload();
+    window.addEventListener('pagehide', () => { if (st.conv && !st.ended) beaconEnd('closed'); });
+
+    if (DEMO && !API) { st.attemptsLeft = 3; renderAttempts(); return show('s-intro'); }
+    if (!TOKEN || !API) return fatal('Ссылка неполная. Откройте ссылку из сообщения целиком или напишите HR.', false);
+    try {
+      let info;
+      for (let i = 0; i < 3; i++) {
+        try { info = await getInfo(); break; } catch (e) { if (i === 2) throw e; await sleep(1500 * (i + 1)); }
+      }
+      if (!info.ok) { if (!linkProblem(info.code)) fatal(info.error || 'Ошибка сервера.'); return; }
+      if (info.stage !== 'open') { linkProblem(info.stage); return; }
+      st.attemptsLeft = info.attemptsLeft;
+      $('minutes').textContent = info.minutes || '7–10';
+      renderAttempts();
+      show('s-intro');
+      loadSdk().catch(() => {});   // заранее, пока кандидат читает
+    } catch (e) {
+      fatal('Не удалось загрузить страницу: нет связи с сервером. Проверьте интернет и обновите страницу.');
+    }
+  }
+  init();
+</script>
+</body>
+</html>

@@ -106,7 +106,7 @@
       <li data-i18n="tip2">Держите телефон на уровне глаз и смотрите в камеру.</li>
       <li data-i18n="tip3">Говорите полными предложениями и с подробностями — так мы лучше оценим ваш английский.</li>
       <li data-i18n="tip4">У каждого ответа есть лимит времени, таймер виден во время записи.</li>
-      <li id="tip-retakes" data-i18n="tipRetakes">Каждый ответ можно перезаписать <b id="q-retakes">1</b> раз.</li>
+      <li id="tip-retakes" data-i18n="tipRetakes">Если ответ не понравится, его можно перезаписать <b id="q-retakes">два раза</b>.</li>
       <li data-i18n="tip6">После отправки последнего ответа ссылка перестанет работать.</li>
     </ul>
     <div id="resume-note" class="note" hidden></div>
@@ -189,7 +189,7 @@
     // URL веб-приложения Apps Script (…/exec). Можно оставить пустым: тогда адрес берётся из ссылки (&s=…),
     // которую формирует скрипт по свойству WEBAPP_URL.
     API_URL: '',
-    RETAKES: 1,
+    RETAKES: 2,
     // Вопросы для демо-режима (?demo=1). Настоящие вопросы приходят с сервера.
     DEMO_QUESTIONS: [
       { text: 'Please introduce yourself professionally. Where have you worked, what were your responsibilities, and what kind of job are you looking for now? Please speak in full sentences and give details — this helps us assess your English.', seconds: 120 },
@@ -221,7 +221,7 @@
     tip2: 'Hold your phone at eye level and look into the camera.',
     tip3: 'Speak in full sentences and give details — this helps us assess your English.',
     tip4: 'Each answer has a time limit; you will see a timer while recording.',
-    tipRetakes: 'You can re-record each answer <b id="q-retakes">1</b> time.',
+    tipRetakes: 'If you are not happy with an answer, you can re-record it <b id="q-retakes">twice</b>.',
     tip6: 'After you submit the last answer, the link will stop working.',
     consent: 'I agree that B2B Clean Space will record my video answers and use them only to review my application.',
     start: 'Start',
@@ -312,13 +312,20 @@
     return false;
   }
 
+  // «один раз», «два раза», «5 раз» / once, twice, 5 times
+  function timesText(n) {
+    if (LANG === 'en') return n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times';
+    const words = { 1: 'один раз', 2: 'два раза', 3: 'три раза', 4: 'четыре раза' };
+    return words[n] || n + ' раз';
+  }
+
   function renderIntro(name) {
     const n = state.questions.length;
     // Обычно отвечают короче лимита: ~80% времени на ответ + ~50 с на чтение вопроса и отправку.
     const minutes = Math.max(3, Math.round(state.questions.reduce((a, q) => a + q.seconds, 0) * 0.8 / 60 + n * 0.8));
     $('q-count').textContent = n;
     $('q-minutes').textContent = minutes;
-    $('q-retakes').textContent = state.retakes;
+    $('q-retakes').textContent = timesText(state.retakes);
     $('tip-retakes').hidden = state.retakes <= 0;
     $('cand-line').hidden = !name;
     $('cand-name').textContent = name || '';
