@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e7c6b">
+<title>Проверка рабочего места · B2B Clean Space</title>
+<style>
+  :root {
+    --bg: #f3f6f7; --card: #ffffff; --ink: #13212c; --muted: #5b6874; --line: #d9e1e6;
+    --accent: #0e7c6b; --accent-2: #0b6658; --accent-soft: #e3f3f0;
+    --danger: #b3261e; --danger-soft: #fdecea; --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 14px 14px calc(28px + env(safe-area-inset-bottom)); }
+  .brand { display: flex; align-items: center; gap: 10px; margin: 4px 2px 14px; font-weight: 650; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff;
+    display: grid; place-items: center; font-size: 14px; letter-spacing: .5px; flex: none;
+  }
+  .brand small { display: block; font-weight: 450; color: var(--muted); font-size: 13px; line-height: 1.2; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .card + .card { margin-top: 12px; }
+  h1 { font-size: 22px; line-height: 1.25; margin: 0 0 8px; text-wrap: balance; }
+  h2 { font-size: 18px; line-height: 1.3; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  a { color: var(--accent-2); }
+  .muted { color: var(--muted); font-size: 14px; }
+  .item { margin: 0 0 14px; }
+  .item:last-child { margin-bottom: 0; }
+  .item p { margin: 0 0 8px; font-size: 15px; }
+  label.field { display: block; font-weight: 600; margin: 0 0 6px; }
+  input[type=text], textarea {
+    width: 100%; font: inherit; color: inherit; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+  }
+  input[type=text]:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+  textarea { min-height: 84px; resize: vertical; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; margin: 10px 0 0; cursor: pointer; }
+  .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+  .slot {
+    border: 1.5px dashed var(--line); border-radius: 12px; padding: 12px; margin: 8px 0 0; background: #fbfcfc; outline: none;
+  }
+  .slot.active { border-color: var(--accent); background: var(--accent-soft); }
+  .slot.drag { border-color: var(--accent); border-style: solid; }
+  .slot.done { border-style: solid; border-color: #9fd3c8; background: #f4fbf9; }
+  .slot.off { opacity: .45; }
+  .slot-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 15px; }
+  .slot-title { font-weight: 600; }
+  .slot-status { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .slot.done .slot-status { color: var(--accent-2); font-weight: 600; }
+  .slot-body { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .thumb { width: 96px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+  .slot .hint { font-size: 13px; color: var(--muted); flex: 1 1 180px; }
+  @media (hover: none) and (pointer: coarse) { .slot:not([data-kind=photo]) .hint { display: none; } }   /* на телефоне Ctrl + V нет */
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    padding: 14px 16px; border: 0; border-radius: 12px; font: inherit; font-weight: 650;
+    cursor: pointer; background: var(--accent); color: #fff; min-height: 52px;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .5; cursor: default; transform: none; }
+  .btn.small { display: inline-flex; width: auto; min-height: 40px; padding: 8px 14px; font-size: 15px; border-radius: 10px; }
+  .btn.secondary { background: var(--accent-soft); color: var(--accent-2); }
+  .error { background: var(--danger-soft); color: var(--danger); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 10px 0 0; }
+  .note { background: var(--accent-soft); color: var(--accent-2); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 0 0 14px; }
+  .spinner {
+    width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor;
+    border-right-color: transparent; animation: spin .8s linear infinite; flex: none; display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .center { text-align: center; }
+  .big-icon { font-size: 44px; line-height: 1; margin: 6px 0 10px; }
+  .submit-wrap { margin-top: 12px; }
+  .demo-flag { position: fixed; right: 8px; bottom: 8px; font: 600 11px/1 system-ui; background: #ffd54f; color: #222; padding: 5px 8px; border-radius: 6px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">B2B</div>
+    <div>B2B Clean Space<small data-t="brandSub">Проверка рабочего места</small></div>
+  </div>
+
+  <!-- 0. Загрузка -->
+  <section id="s-loading" class="card center">
+    <div class="big-icon"><span class="spinner" style="width:32px;height:32px"></span></div>
+    <p class="muted" data-t="loading">Загрузка…</p>
+  </section>
+
+  <!-- 1. Форма -->
+  <div id="s-form" hidden>
+    <section class="card">
+      <h1 data-t="title"></h1>
+      <p data-t="intro"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-t="step1"></h2>
+      <div class="item">
+        <label class="field" for="f-model" data-t="modelLabel"></label>
+        <p class="muted" data-th="modelHint"></p>
+        <input id="f-model" type="text" maxlength="300" autocomplete="off">
+      </div>
+      <div class="item">
+        <p data-th="photoText"></p>
+        <div data-slot="photo"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-t="step2"></h2>
+      <div class="item">
+        <p data-th="speedText"></p>
+        <div data-slot="speed0"></div>
+      </div>
+      <div class="item">
+        <p data-th="lossText"></p>
+        <div data-slot="loss0"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-t="step3"></h2>
+      <div class="item">
+        <p data-t="vpnText"></p>
+        <div data-slot="speed1"></div>
+        <div data-slot="loss1"></div>
+        <label class="check"><input id="f-novpn" type="checkbox"><span data-t="noVpn"></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="item">
+        <label class="field" for="f-comment" data-t="commentLabel"></label>
+        <p class="muted" data-t="commentHint"></p>
+        <textarea id="f-comment" maxlength="1500"></textarea>
+      </div>
+      <div class="submit-wrap">
+        <button id="btn-submit" class="btn" type="button"><span data-t="submit"></span></button>
+        <div id="form-err" class="error" hidden></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 2. Готово -->
+  <section id="s-done" class="card center" hidden>
+    <div class="big-icon">✅</div>
+    <h1 data-t="doneTitle"></h1>
+  </section>
+
+  <!-- 3. Ошибка ссылки -->
+  <section id="s-fatal" class="card center" hidden>
+    <div class="big-icon">⚠️</div>
+    <p id="fatal-text"></p>
+    <button id="btn-reload" class="btn secondary" type="button" data-t="reload"></button>
+  </section>
+</main>
+
+<template id="slot-tpl">
+  <div class="slot" tabindex="0">
+    <div class="slot-head"><span class="slot-title"></span><span class="slot-status"></span></div>
+    <div class="slot-body">
+      <img class="thumb" alt="" hidden>
+      <label class="btn small secondary"><input type="file" accept="image/*" hidden><span class="pick"></span></label>
+      <span class="hint"></span>
+    </div>
+    <div class="error slot-err" hidden></div>
+  </div>
+</template>
+
+<script>
+(() => {
+  'use strict';
+  // Страница проверки рабочего места: модель компьютера, фото и 4 скриншота (speedtest.net и packetlosstest.com без VPN и
+  // с VPN). Каждый снимок сразу уходит на сервер (Apps Script) — его можно загрузить и с телефона по той же ссылке.
+  // Тексты утверждены HR 09.12.2026 («План — проверка компьютера и интернета.md»).
+  const T = {
+    ru: {
+      brandSub: 'Проверка рабочего места', loading: 'Загрузка…',
+      title: 'Проверка рабочего места',
+      intro: 'Работа удалённая: весь день в Zoom с видео, в CRM и браузере. Проверим, справятся ли с этим ваш компьютер и интернет. Это займёт 10–15 минут. Откройте эту страницу на компьютере, с которого будете работать.',
+      step1: 'Шаг 1. Компьютер',
+      modelLabel: 'Модель компьютера',
+      modelHint: 'Например «Lenovo IdeaPad 5, Intel Core i5, 16 ГБ». Где посмотреть: в Windows — Пуск → Параметры → Система → О системе; на Mac — меню Apple → Об этом Mac.',
+      photoText: '<b>Фото компьютера</b>: сфотографируйте включённый компьютер целиком. С телефона удобнее: откройте эту же ссылку на телефоне и загрузите фото там.',
+      step2: 'Шаг 2. Интернет без VPN (сначала выключите VPN)',
+      speedText: '<b>Скриншот speedtest.net.</b> Откройте <a href="https://www.speedtest.net/" target="_blank" rel="noopener">speedtest.net</a> и нажмите GO. Подождите 20–30 секунд, пока появятся Ping, Download и Upload. Сделайте скриншот так, чтобы были видны все три цифры: Win + Shift + S на Windows или Cmd + Shift + 4 на Mac.',
+      lossText: '<b>Скриншот packetlosstest.com.</b> Откройте <a href="https://packetlosstest.com/" target="_blank" rel="noopener">packetlosstest.com</a> и в списке Preset выберите Zoom (или Discord / VoIP). Нажмите Start Test и подождите 10–15 секунд. Сделайте скриншот результата, где виден процент Packet Loss.',
+      step3: 'Шаг 3. Интернет с VPN (включите VPN, которым будете пользоваться в работе)',
+      vpnText: 'Те же два скриншота: speedtest.net и packetlosstest.com.',
+      noVpn: 'У меня нет VPN',
+      commentLabel: 'Комментарий',
+      commentHint: 'Если что-то не получилось — сайт не открывается или кнопка не нажимается, — напишите здесь, на каком шаге.',
+      submit: 'Отправить',
+      doneTitle: 'Спасибо! Всё получили. Мы посмотрим результаты и свяжемся с вами.',
+      reload: 'Обновить страницу',
+      slot: { photo: 'Фото компьютера', speed0: 'speedtest.net без VPN', loss0: 'packetlosstest.com без VPN', speed1: 'speedtest.net с VPN', loss1: 'packetlosstest.com с VPN' },
+      pick: 'Выбрать файл', repick: 'Заменить',
+      pasteHint: 'или нажмите сюда и вставьте скриншот: Ctrl + V',
+      photoHint: 'на телефоне можно сразу сфотографировать',
+      stEmpty: 'не загружено', stBusy: 'загружается…', stDone: 'загружено ✓',
+      errNotImage: 'Это не картинка. Загрузите скриншот или фото (JPG или PNG).',
+      errDecode: 'Не получилось открыть картинку. Сохраните скриншот в JPG или PNG и загрузите ещё раз.',
+      errTooBig: 'Файл слишком большой. Загрузите скриншот поменьше.',
+      errUpload: 'Не удалось загрузить. Проверьте интернет и попробуйте ещё раз.',
+      needModel: 'Напишите модель компьютера (шаг 1).',
+      waitUploads: 'Подождите, пока загрузятся файлы.',
+      missing: 'Не хватает: ',
+      m: { model: 'модель компьютера', photo: 'фото компьютера', speed0: 'скриншот speedtest.net без VPN', loss0: 'скриншот packetlosstest.com без VPN', speed1: 'скриншот speedtest.net с VPN', loss1: 'скриншот packetlosstest.com с VPN' },
+      missingVpn: ' Если VPN нет — отметьте «У меня нет VPN».',
+      errSubmit: 'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.',
+      expired: 'Срок действия ссылки истёк. Напишите HR — пришлём новую.',
+      notFound: 'Ссылка не найдена. Откройте полную ссылку из сообщения (проверьте, что она не обрезана) или напишите HR.',
+      noServer: 'Ссылка неполная. Откройте полную ссылку из сообщения или напишите HR.',
+      loadErr: 'Не удалось загрузить страницу. Проверьте интернет и обновите страницу.'
+    },
+    en: {
+      brandSub: 'Workplace check', loading: 'Loading…',
+      title: 'Workplace check',
+      intro: "This is a remote role: Zoom with video, a CRM and a browser all day. Let's check that your computer and internet can handle it. It takes 10–15 minutes. Please open this page on the computer you will work from.",
+      step1: 'Step 1. Computer',
+      modelLabel: 'Computer model',
+      modelHint: 'E.g. "Lenovo IdeaPad 5, Intel Core i5, 16 GB". Where to find it: on Windows — Start → Settings → System → About; on Mac — Apple menu → About This Mac.',
+      photoText: "<b>Photo of the computer</b>: take a photo of the whole computer, switched on. It's easier from your phone: open this same link on your phone and upload the photo there.",
+      step2: 'Step 2. Internet without VPN (switch VPN off first)',
+      speedText: '<b>Screenshot of speedtest.net.</b> Open <a href="https://www.speedtest.net/" target="_blank" rel="noopener">speedtest.net</a> and press GO. Wait 20–30 seconds until Ping, Download and Upload appear. Take a screenshot showing all three numbers: Win + Shift + S on Windows or Cmd + Shift + 4 on Mac.',
+      lossText: '<b>Screenshot of packetlosstest.com.</b> Open <a href="https://packetlosstest.com/" target="_blank" rel="noopener">packetlosstest.com</a> and choose Zoom (or Discord / VoIP) under Preset. Press Start Test and wait 10–15 seconds. Take a screenshot of the result showing the Packet Loss percentage.',
+      step3: 'Step 3. Internet with VPN (switch on the VPN you will use for work)',
+      vpnText: 'The same two screenshots: speedtest.net and packetlosstest.com.',
+      noVpn: "I don't have a VPN",
+      commentLabel: 'Comment',
+      commentHint: "If something didn't work — a site won't open or a button doesn't respond — tell us here at which step.",
+      submit: 'Submit',
+      doneTitle: "Thank you! We've received everything. We'll review the results and get back to you.",
+      reload: 'Reload the page',
+      slot: { photo: 'Photo of the computer', speed0: 'speedtest.net without VPN', loss0: 'packetlosstest.com without VPN', speed1: 'speedtest.net with VPN', loss1: 'packetlosstest.com with VPN' },
+      pick: 'Choose file', repick: 'Replace',
+      pasteHint: 'or click here and paste a screenshot: Ctrl + V',
+      photoHint: 'on a phone you can take the photo right away',
+      stEmpty: 'not uploaded', stBusy: 'uploading…', stDone: 'uploaded ✓',
+      errNotImage: "This isn't an image. Upload a screenshot or a photo (JPG or PNG).",
+      errDecode: "Couldn't open the image. Save the screenshot as JPG or PNG and upload it again.",
+      errTooBig: 'The file is too big. Upload a smaller screenshot.',
+      errUpload: "Couldn't upload. Check your internet connection and try again.",
+      needModel: 'Please enter your computer model (step 1).',
+      waitUploads: 'Please wait until the files finish uploading.',
+      missing: 'Missing: ',
+      m: { model: 'computer model', photo: 'photo of the computer', speed0: 'speedtest.net screenshot without VPN', loss0: 'packetlosstest.com screenshot without VPN', speed1: 'speedtest.net screenshot with VPN', loss1: 'packetlosstest.com screenshot with VPN' },
+      missingVpn: " If you don't have a VPN, tick “I don't have a VPN”.",
+      errSubmit: "Couldn't submit. Check your internet connection and try again.",
+      expired: "This link has expired. Message HR and we'll send you a new one.",
+      notFound: "Link not found. Open the full link from the message (make sure it isn't cut off) or message HR.",
+      noServer: 'The link is incomplete. Open the full link from the message or message HR.',
+      loadErr: "Couldn't load the page. Check your internet connection and reload the page."
+    }
+  };
+  const KINDS = ['photo', 'speed0', 'loss0', 'speed1', 'loss1'];
+
+  const params = new URLSearchParams(location.search);
+  const DEMO = params.has('demo');
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const TOKEN = (params.get('t') || '').trim().toLowerCase();
+  let API = '';
+  const dep = params.get('s') || '';
+  if (/^[A-Za-z0-9_-]{20,140}$/.test(dep)) API = 'https://script.google.com/macros/s/' + dep + '/exec';
+  if (LOCAL && params.get('api')) API = params.get('api');   // локальный стенд
+  let LANG = params.get('l') === 'en' ? 'en' : 'ru';
+  const $ = (id) => document.getElementById(id);
+  const SCREENS = ['s-loading', 's-form', 's-done', 's-fatal'];
+  const t = (k) => T[LANG][k];
+  const DRAFT_KEY = 'b2b-check-' + TOKEN;
+
+  const state = { files: new Set(), busy: {}, active: '', slots: {}, submitting: false };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function show(id) { SCREENS.forEach((s) => { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
+  function fatal(text, canReload) { $('fatal-text').textContent = text; $('btn-reload').hidden = !canReload; show('s-fatal'); }
+  function formErr(text) { const el = $('form-err'); el.textContent = text || ''; el.hidden = !text; }
+  function linkProblem(code) {
+    if (code === 'done') { show('s-done'); return true; }
+    if (code === 'expired') { fatal(t('expired'), false); return true; }
+    if (code === 'not_found') { fatal(t('notFound'), false); return true; }
+    return false;
+  }
+
+  /* ---------- тексты ---------- */
+  function applyTexts() {
+    document.documentElement.lang = LANG;
+    document.title = t('title') + ' · B2B Clean Space';
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+    document.querySelectorAll('[data-th]').forEach((el) => { el.innerHTML = t(el.dataset.th); });   // только свои строки из T
+    $('f-model').placeholder = LANG === 'en' ? 'Lenovo IdeaPad 5, Intel Core i5, 16 GB' : 'Lenovo IdeaPad 5, Intel Core i5, 16 ГБ';
+    KINDS.forEach(renderSlot);
+  }
+
+  /* ---------- сервер (Apps Script) ---------- */
+  async function getInfo() {
+    if (!API) return demoInfo();
+    const r = await fetch(API + (API.includes('?') ? '&' : '?') + 'action=check&t=' + encodeURIComponent(TOKEN), { redirect: 'follow' });
+    return JSON.parse(await r.text());
+  }
+  async function api(payload, attempts = 3) {
+    if (!API) { await sleep(600); return demoApi(payload); }
+    const body = JSON.stringify(Object.assign({ t: TOKEN }, payload));
+    let lastErr;
+    for (let i = 0; i < attempts; i++) {
+      try {
+        // text/plain — «простой» запрос без preflight: Apps Script не отвечает на OPTIONS.
+        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, redirect: 'follow' });
+        const txt = await r.text();
+        let j;
+        try { j = JSON.parse(txt); } catch (_) { throw new Error('unexpected server response (HTTP ' + r.status + ')'); }
+        if (!j.ok) { const e = new Error(j.error || 'server error'); e.fatal = !j.busy; e.code = j.code; e.data = j; e.busy = !!j.busy; throw e; }
+        return j;
+      } catch (e) {
+        lastErr = e;
+        if (e.fatal) break;
+        await sleep(1500 * (i + 1));
+      }
+    }
+    throw lastErr;
+  }
+
+  /* ---------- демо (?demo=1 без сервера) ---------- */
+  const demo = { files: new Set(), done: false };
+  function demoInfo() { return { ok: true, stage: demo.done ? 'done' : 'open', lang: LANG, files: [...demo.files], model: '', noVpn: false }; }
+  function demoApi(p) {
+    if (p.action === 'check_file') { demo.files.add(p.kind); return { ok: true, files: [...demo.files] }; }
+    if (p.action === 'check_submit') {
+      const need = ['photo', 'speed0', 'loss0'].concat(p.noVpn ? [] : ['speed1', 'loss1']).filter((k) => !demo.files.has(k));
+      if (!p.model) need.unshift('model');
+      if (need.length) { const e = new Error('missing'); e.code = 'missing'; e.data = { missing: need, files: [...demo.files] }; throw e; }
+      demo.done = true;
+      return { ok: true };
+    }
+    return { ok: false };
+  }
+
+  /* ---------- снимки ---------- */
+  function makeSlots() {
+    document.querySelectorAll('[data-slot]').forEach((holder) => {
+      const kind = holder.dataset.slot;
+      const node = $('slot-tpl').content.firstElementChild.cloneNode(true);
+      node.dataset.kind = kind;
+      holder.appendChild(node);
+      const input = node.querySelector('input[type=file]');
+      state.slots[kind] = { node, input, thumb: node.querySelector('.thumb'), preview: '' };
+      input.addEventListener('change', () => { const f = input.files && input.files[0]; input.value = ''; handleFile(kind, f); });
+      node.addEventListener('focus', () => setActive(kind));
+      node.addEventListener('click', () => setActive(kind));
+      node.addEventListener('dragover', (e) => { e.preventDefault(); node.classList.add('drag'); });
+      node.addEventListener('dragleave', () => node.classList.remove('drag'));
+      node.addEventListener('drop', (e) => {
+        e.preventDefault();
+        node.classList.remove('drag');
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        handleFile(kind, f);
+      });
+    });
+  }
+  function setActive(kind) {
+    state.active = kind;
+    KINDS.forEach((k) => state.slots[k] && state.slots[k].node.classList.toggle('active', k === kind));
+  }
+  function renderSlot(kind) {
+    const s = state.slots[kind];
+    if (!s) return;
+    const busy = !!state.busy[kind], done = state.files.has(kind);
+    s.node.querySelector('.slot-title').textContent = T[LANG].slot[kind];
+    s.node.querySelector('.slot-status').innerHTML = busy ? '<span class="spinner" style="width:13px;height:13px;border-width:2px"></span> ' + t('stBusy')
+      : (done ? t('stDone') : t('stEmpty'));
+    s.node.querySelector('.pick').textContent = done ? t('repick') : t('pick');
+    s.node.querySelector('.hint').textContent = kind === 'photo' ? t('photoHint') : t('pasteHint');
+    s.node.classList.toggle('done', done && !busy);
+    s.node.classList.toggle('off', /1$/.test(kind) && $('f-novpn').checked && !done);
+    s.input.disabled = busy;
+    s.thumb.hidden = !s.preview;
+    if (s.preview) s.thumb.src = s.preview;
+  }
+  function slotErr(kind, text) {
+    const el = state.slots[kind].node.querySelector('.slot-err');
+    el.textContent = text || '';
+    el.hidden = !text;
+  }
+
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({ img, url });
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result).split(',')[1] || '');
+      fr.onerror = () => reject(fr.error || new Error('read'));
+      fr.readAsDataURL(file);
+    });
+  }
+  // Снимок → JPEG не больше max пикселей по длинной стороне (цифры на скриншоте остаются читаемыми, файл — до ~1 МБ).
+  async function prepare(file, max) {
+    try {
+      const { img, url } = await loadImage(file);
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h) throw new Error('decode');
+      const k = Math.min(1, max / Math.max(w, h));
+      w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      let q = 0.9, dataUrl = c.toDataURL('image/jpeg', q);
+      while (dataUrl.length > 6e6 && q > 0.5) { q -= 0.15; dataUrl = c.toDataURL('image/jpeg', q); }
+      return { mime: 'image/jpeg', data: dataUrl.split(',')[1], preview: dataUrl };
+    } catch (e) {
+      // браузер не открыл картинку (например, HEIC на компьютере) — JPG/PNG/WebP отправим как есть
+      if (/^image\/(jpeg|png|webp)$/.test(file.type) && file.size < 8e6) {
+        const data = await fileToBase64(file);
+        return { mime: file.type, data, preview: 'data:' + file.type + ';base64,' + data };
+      }
+      throw e;
+    }
+  }
+
+  async function handleFile(kind, file) {
+    if (!file || state.busy[kind]) return;
+    slotErr(kind, '');
+    formErr('');
+    if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i.test(file.name || '')) { slotErr(kind, t('errNotImage')); return; }
+    state.busy[kind] = true;
+    renderSlot(kind);
+    try {
+      let p;
+      try { p = await prepare(file, kind === 'photo' ? 2000 : 2400); } catch (e) { slotErr(kind, t('errDecode')); return; }
+      const r = await api({ action: 'check_file', kind, mime: p.mime, data: p.data });
+      state.files = new Set(r.files || [...state.files, kind]);
+      state.slots[kind].preview = p.preview;
+      if (state.active === kind) setActive('');   // следующий Ctrl + V — в первое пустое поле, а не поверх этого
+    } catch (e) {
+      if (linkProblem(e.code)) return;
+      slotErr(kind, e.code === 'too_big' ? t('errTooBig') : e.code === 'format' ? t('errDecode') : e.busy ? e.message : t('errUpload'));
+    } finally {
+      state.busy[kind] = false;
+      renderSlot(kind);
+    }
+  }
+
+  // Скриншот из буфера обмена (Win + Shift + S → Ctrl + V): в выбранное поле, иначе — в первое пустое для скриншота.
+  document.addEventListener('paste', (e) => {
+    if ($('s-form').hidden) return;
+    const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
+    const item = items.find((i) => i.kind === 'file' && /^image\//.test(i.type));
+    if (!item) return;
+    e.preventDefault();
+    const noVpn = $('f-novpn').checked;
+    const kind = state.active || KINDS.find((k) => k !== 'photo' && !state.files.has(k) && !(noVpn && /1$/.test(k))) || 'speed0';
+    handleFile(kind, item.getAsFile());
+  });
+
+  /* ---------- отправка ---------- */
+  function saveDraft() {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ model: $('f-model').value, comment: $('f-comment').value, noVpn: $('f-novpn').checked })); } catch (_) { /* приватный режим */ }
+  }
+  function loadDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      if (!d) return;
+      if (d.model && !$('f-model').value) $('f-model').value = d.model;
+      if (d.comment && !$('f-comment').value) $('f-comment').value = d.comment;
+      if (d.noVpn) $('f-novpn').checked = true;
+    } catch (_) { /* нет черновика */ }
+  }
+
+  async function submit() {
+    if (state.submitting) return;
+    formErr('');
+    const model = $('f-model').value.trim();
+    if (!model) { formErr(t('needModel')); $('f-model').focus(); return; }
+    if (KINDS.some((k) => state.busy[k])) { formErr(t('waitUploads')); return; }
+    const noVpn = $('f-novpn').checked;
+    const btn = $('btn-submit');
+    state.submitting = true;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+    try {
+      await api({ action: 'check_submit', model, comment: $('f-comment').value.trim(), noVpn });
+      try { localStorage.removeItem(DRAFT_KEY); } catch (_) { /* не важно */ }
+      show('s-done');
+    } catch (e) {
+      if (linkProblem(e.code)) return;
+      if (e.code === 'missing' && e.data) {
+        state.files = new Set(e.data.files || [...state.files]);
+        KINDS.forEach(renderSlot);
+        const miss = (e.data.missing || []).map((k) => T[LANG].m[k] || k);
+        formErr(t('missing') + miss.join(', ') + '.' + ((e.data.missing || []).some((k) => /1$/.test(k)) ? t('missingVpn') : ''));
+        const first = (e.data.missing || []).find((k) => state.slots[k]);
+        if (first) state.slots[first].node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        formErr(e.busy ? e.message : t('errSubmit'));
+      }
+    } finally {
+      state.submitting = false;
+      btn.disabled = false;
+      btn.innerHTML = '<span data-t="submit">' + t('submit') + '</span>';
+    }
+  }
+
+  async function refresh() {
+    // вернулись на вкладку (например, фото загрузили с телефона) — обновить, что уже загружено
+    try {
+      const info = await getInfo();
+      if (!info || !info.ok) return;
+      if (info.stage === 'done') { show('s-done'); return; }
+      (info.files || []).forEach((k) => state.files.add(k));
+      KINDS.forEach(renderSlot);
+    } catch (_) { /* не важно */ }
+  }
+
+  async function init() {
+    makeSlots();
+    applyTexts();
+    if (DEMO) { const f = document.createElement('div'); f.className = 'demo-flag'; f.textContent = 'DEMO'; document.body.appendChild(f); }
+    $('btn-reload').addEventListener('click', () => location.reload());
+    $('btn-submit').addEventListener('click', submit);
+    $('f-novpn').addEventListener('change', () => { KINDS.forEach(renderSlot); saveDraft(); });
+    $('f-model').addEventListener('input', saveDraft);
+    $('f-comment').addEventListener('input', saveDraft);
+    if (!/^[a-z0-9]{20,40}$/.test(TOKEN) || (!API && !DEMO)) { fatal(t('noServer'), false); return; }
+    let info;
+    try {
+      info = await getInfo();
+    } catch (e) {
+      fatal(t('loadErr'), true);
+      return;
+    }
+    if (info && info.lang && T[info.lang] && info.lang !== LANG) { LANG = info.lang; applyTexts(); }
+    if (!info || !info.ok) { if (!linkProblem(info && info.code)) fatal(t('loadErr'), true); return; }
+    if (info.stage !== 'open') { linkProblem(info.stage); return; }
+    (info.files || []).forEach((k) => state.files.add(k));
+    if (info.model) $('f-model').value = info.model;
+    if (info.noVpn) $('f-novpn').checked = true;
+    loadDraft();
+    KINDS.forEach(renderSlot);
+    show('s-form');
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('s-form').hidden) refresh(); });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
