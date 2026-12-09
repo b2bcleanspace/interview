@@ -36,7 +36,10 @@
   .item { margin: 0 0 14px; }
   .item:last-child { margin-bottom: 0; }
   .item p { margin: 0 0 8px; font-size: 15px; }
-  label.field { display: block; font-weight: 600; margin: 0 0 6px; }
+  .field { display: block; font-weight: 600; margin: 0 0 6px; }
+  .opt { font-weight: 450; color: var(--muted); }
+  .radios { display: flex; gap: 8px 22px; flex-wrap: wrap; }
+  .radios .check { margin: 0; }
   input[type=text], textarea {
     width: 100%; font: inherit; color: inherit; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
   }
@@ -117,6 +120,7 @@
 
     <section class="card">
       <h2 data-t="step2"></h2>
+      <p class="note" data-t="netNote"></p>
       <div class="item">
         <p data-th="speedText"></p>
         <div data-slot="speed0"></div>
@@ -125,6 +129,7 @@
         <p data-th="lossText"></p>
         <div data-slot="loss0"></div>
       </div>
+      <p class="muted" data-t="shotHint"></p>
     </section>
 
     <section class="card">
@@ -134,6 +139,33 @@
         <div data-slot="speed1"></div>
         <div data-slot="loss1"></div>
         <label class="check"><input id="f-novpn" type="checkbox"><span data-t="noVpn"></span></label>
+      </div>
+      <div class="item" id="vpn-item">
+        <label class="field" for="f-vpn" data-t="vpnLabel"></label>
+        <input id="f-vpn" type="text" maxlength="100" autocomplete="off">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-t="step4"></h2>
+      <div class="item">
+        <label class="field" for="f-city" data-t="cityLabel"></label>
+        <input id="f-city" type="text" maxlength="100">
+      </div>
+      <div class="item">
+        <label class="field" for="f-provider" data-t="providerLabel"></label>
+        <input id="f-provider" type="text" maxlength="100" autocomplete="off">
+      </div>
+      <div class="item">
+        <label class="field" for="f-tariff" data-th="tariffLabel"></label>
+        <input id="f-tariff" type="text" maxlength="60" autocomplete="off">
+      </div>
+      <div class="item">
+        <div class="field" id="conn-label" data-t="connLabel"></div>
+        <div class="radios" role="radiogroup" aria-labelledby="conn-label">
+          <label class="check"><input type="radio" name="conn" value="wifi"><span data-t="connWifi"></span></label>
+          <label class="check"><input type="radio" name="conn" value="cable"><span data-t="connCable"></span></label>
+        </div>
       </div>
     </section>
 
@@ -179,9 +211,10 @@
 <script>
 (() => {
   'use strict';
-  // Страница проверки рабочего места: модель компьютера, фото и 4 скриншота (speedtest.net и packetlosstest.com без VPN и
-  // с VPN). Каждый снимок сразу уходит на сервер (Apps Script) — его можно загрузить и с телефона по той же ссылке.
-  // Тексты утверждены HR 09.12.2026 («План — проверка компьютера и интернета.md»).
+  // Страница проверки рабочего места: модель компьютера, фото, 4 скриншота (speedtest и packetlosstest без VPN и с VPN)
+  // и сведения о подключении (город, провайдер, тариф, Wi-Fi или кабель, название VPN). Каждый снимок сразу уходит
+  // на сервер (Apps Script) — его можно загрузить и с телефона по той же ссылке.
+  // Тексты утверждены HR 09.12.2026; шаги 2–4 — по «Инструкции проверки качества Интернет-соединения» HR (09.12.2026).
   const T = {
     ru: {
       brandSub: 'Проверка рабочего места', loading: 'Загрузка…',
@@ -191,18 +224,27 @@
       modelLabel: 'Модель компьютера',
       modelHint: 'Например «Lenovo IdeaPad 5, Intel Core i5, 16 ГБ». Где посмотреть: в Windows — Пуск → Параметры → Система → О системе; на Mac — меню Apple → Об этом Mac.',
       photoText: '<b>Фото компьютера</b>: сфотографируйте включённый компьютер целиком. С телефона удобнее: откройте эту же ссылку на телефоне и загрузите фото там.',
-      step2: 'Шаг 2. Интернет без VPN (сначала выключите VPN)',
-      speedText: '<b>Скриншот speedtest.net.</b> Откройте <a href="https://www.speedtest.net/" target="_blank" rel="noopener">speedtest.net</a> и нажмите GO. Подождите 20–30 секунд, пока появятся Ping, Download и Upload. Сделайте скриншот так, чтобы были видны все три цифры: Win + Shift + S на Windows или Cmd + Shift + 4 на Mac.',
-      lossText: '<b>Скриншот packetlosstest.com.</b> Откройте <a href="https://packetlosstest.com/" target="_blank" rel="noopener">packetlosstest.com</a> и в списке Preset выберите Zoom (или Discord / VoIP). Нажмите Start Test и подождите 10–15 секунд. Сделайте скриншот результата, где виден процент Packet Loss.',
-      step3: 'Шаг 3. Интернет с VPN (включите VPN, которым будете пользоваться в работе)',
-      vpnText: 'Те же два скриншота: speedtest.net и packetlosstest.com.',
+      step2: 'Шаг 2. Интернет без VPN',
+      netNote: 'Полностью выключите VPN — и программу, и расширение VPN в браузере, если оно есть. На время проверки остановите скачивание файлов. Все четыре теста делайте подряд, на этом компьютере и не меняя подключение к интернету.',
+      speedText: '<b>2.1. Скорость интернета.</b> Откройте <a href="https://www.speedtest.net/" target="_blank" rel="noopener">speedtest.net</a> (если не открывается — <a href="https://speedtest.ru/" target="_blank" rel="noopener">speedtest.ru</a>). Выберите сервер в своём городе или в ближайшем городе и нажмите круглую кнопку GO (СТАРТ). Дождитесь конца теста и сделайте скриншот всего экрана — должны быть видны название провайдера и IP-адрес, название и город сервера, скорость скачивания (Download) и отдачи (Upload), задержка (Ping) и джиттер (Jitter), если он есть.',
+      lossText: '<b>2.2. Потеря пакетов.</b> Откройте <a href="https://ru.packetlosstest.com/" target="_blank" rel="noopener">ru.packetlosstest.com</a> и прокрутите страницу вниз, под описание сайта, до настроек теста. Поставьте продолжительность (Duration) 30 секунд, остальное не меняйте — Preset выбирать не нужно. Запомните название сервера и нажмите Start Test. Дождитесь конца теста и сделайте скриншот всего блока результатов: потеря исходящих, входящих и всех пакетов (Upload, Download, Total Packet Loss), запоздавшие пакеты (Late Packets), средняя задержка (Average Latency), средний джиттер (Average Jitter) и график.',
+      shotHint: 'Скриншот всего экрана: на Windows — Win + PrtSc (файл появится в папке «Изображения» → «Снимки экрана»), на Mac — Cmd + Shift + 3 (файл появится на рабочем столе). Не обрезайте скриншоты. Подписывать их не нужно — загрузите каждый в своё окошко.',
+      step3: 'Шаг 3. Интернет с VPN (включите VPN, которым пользуетесь в работе)',
+      vpnText: 'Повторите оба теста — 2.1 и 2.2 — с VPN: тот же сайт, тот же сервер и те же настройки, что без VPN.',
       noVpn: 'У меня нет VPN',
+      vpnLabel: 'Название VPN',
+      step4: 'Шаг 4. О подключении',
+      cityLabel: 'Город, в котором работаете',
+      providerLabel: 'Интернет-провайдер',
+      tariffLabel: 'Скорость по тарифу <span class="opt">(если знаете)</span>',
+      connLabel: 'Как подключён компьютер',
+      connWifi: 'Wi-Fi', connCable: 'Кабель',
       commentLabel: 'Комментарий',
-      commentHint: 'Если что-то не получилось — сайт не открывается или кнопка не нажимается, — напишите здесь, на каком шаге.',
+      commentHint: 'Если сайт не открывается, тест не запускается или не получается найти нужную кнопку — сделайте скриншот всего экрана, загрузите его в окошко этого теста и напишите здесь номер пункта, который не удалось выполнить (например, 2.2).',
       submit: 'Отправить',
       doneTitle: 'Спасибо! Всё получили. Мы посмотрим результаты и свяжемся с вами.',
       reload: 'Обновить страницу',
-      slot: { photo: 'Фото компьютера', speed0: 'speedtest.net без VPN', loss0: 'packetlosstest.com без VPN', speed1: 'speedtest.net с VPN', loss1: 'packetlosstest.com с VPN' },
+      slot: { photo: 'Фото компьютера', speed0: '1. Без VPN — скорость', loss0: '2. Без VPN — потеря пакетов', speed1: '3. С VPN — скорость', loss1: '4. С VPN — потеря пакетов' },
       pick: 'Выбрать файл', repick: 'Заменить',
       pasteHint: 'или нажмите сюда и вставьте скриншот: Ctrl + V',
       photoHint: 'на телефоне можно сразу сфотографировать',
@@ -214,7 +256,7 @@
       needModel: 'Напишите модель компьютера (шаг 1).',
       waitUploads: 'Подождите, пока загрузятся файлы.',
       missing: 'Не хватает: ',
-      m: { model: 'модель компьютера', photo: 'фото компьютера', speed0: 'скриншот speedtest.net без VPN', loss0: 'скриншот packetlosstest.com без VPN', speed1: 'скриншот speedtest.net с VPN', loss1: 'скриншот packetlosstest.com с VPN' },
+      m: { model: 'модель компьютера', photo: 'фото компьютера', speed0: 'скриншот «1. Без VPN — скорость»', loss0: 'скриншот «2. Без VPN — потеря пакетов»', speed1: 'скриншот «3. С VPN — скорость»', loss1: 'скриншот «4. С VPN — потеря пакетов»', vpn: 'название VPN', city: 'город', provider: 'интернет-провайдер', conn: 'Wi-Fi или кабель' },
       missingVpn: ' Если VPN нет — отметьте «У меня нет VPN».',
       errSubmit: 'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.',
       expired: 'Срок действия ссылки истёк. Напишите HR — пришлём новую.',
@@ -230,18 +272,27 @@
       modelLabel: 'Computer model',
       modelHint: 'E.g. "Lenovo IdeaPad 5, Intel Core i5, 16 GB". Where to find it: on Windows — Start → Settings → System → About; on Mac — Apple menu → About This Mac.',
       photoText: "<b>Photo of the computer</b>: take a photo of the whole computer, switched on. It's easier from your phone: open this same link on your phone and upload the photo there.",
-      step2: 'Step 2. Internet without VPN (switch VPN off first)',
-      speedText: '<b>Screenshot of speedtest.net.</b> Open <a href="https://www.speedtest.net/" target="_blank" rel="noopener">speedtest.net</a> and press GO. Wait 20–30 seconds until Ping, Download and Upload appear. Take a screenshot showing all three numbers: Win + Shift + S on Windows or Cmd + Shift + 4 on Mac.',
-      lossText: '<b>Screenshot of packetlosstest.com.</b> Open <a href="https://packetlosstest.com/" target="_blank" rel="noopener">packetlosstest.com</a> and choose Zoom (or Discord / VoIP) under Preset. Press Start Test and wait 10–15 seconds. Take a screenshot of the result showing the Packet Loss percentage.',
-      step3: 'Step 3. Internet with VPN (switch on the VPN you will use for work)',
-      vpnText: 'The same two screenshots: speedtest.net and packetlosstest.com.',
+      step2: 'Step 2. Internet without VPN',
+      netNote: 'Switch your VPN off completely — both the app and the VPN browser extension, if you use one. Stop any downloads during the check. Run all four tests one after another, on this computer, without changing your internet connection.',
+      speedText: '<b>2.1. Internet speed.</b> Open <a href="https://www.speedtest.net/" target="_blank" rel="noopener">speedtest.net</a>. Choose a server in your city or the nearest city and press the round GO button. Wait until the test is fully finished and take a screenshot of the whole screen showing your internet provider and IP address, the server name and city, Download and Upload speed, Ping and Jitter (if shown).',
+      lossText: "<b>2.2. Packet loss.</b> Open <a href=\"https://packetlosstest.com/\" target=\"_blank\" rel=\"noopener\">packetlosstest.com</a> and scroll down below the site description to the test settings. Set Duration to 30 seconds and leave everything else as it is — you don't need to choose a Preset. Remember the server name and press Start Test. Wait until the test is finished and take a screenshot of the whole results block: Upload, Download and Total Packet Loss, Late Packets, Average Latency, Average Jitter and the chart.",
+      shotHint: "Full-screen screenshot: on Windows press Win + PrtSc (the file is saved to Pictures → Screenshots), on Mac press Cmd + Shift + 3 (the file appears on the desktop). Don't crop the screenshots. No need to name them — just upload each one into its box.",
+      step3: 'Step 3. Internet with VPN (switch on the VPN you use for work)',
+      vpnText: 'Repeat both tests — 2.1 and 2.2 — with the VPN on: the same site, the same server and the same settings as without VPN.',
       noVpn: "I don't have a VPN",
+      vpnLabel: 'VPN name',
+      step4: 'Step 4. About your connection',
+      cityLabel: 'City you work from',
+      providerLabel: 'Internet provider',
+      tariffLabel: 'Speed on your plan <span class="opt">(if you know it)</span>',
+      connLabel: 'How is your computer connected?',
+      connWifi: 'Wi-Fi', connCable: 'Cable',
       commentLabel: 'Comment',
-      commentHint: "If something didn't work — a site won't open or a button doesn't respond — tell us here at which step.",
+      commentHint: "If a site won't open, a test won't start or you can't find a button — take a full-screen screenshot, upload it into that test's box and write here the number of the step you couldn't complete (e.g. 2.2).",
       submit: 'Submit',
       doneTitle: "Thank you! We've received everything. We'll review the results and get back to you.",
       reload: 'Reload the page',
-      slot: { photo: 'Photo of the computer', speed0: 'speedtest.net without VPN', loss0: 'packetlosstest.com without VPN', speed1: 'speedtest.net with VPN', loss1: 'packetlosstest.com with VPN' },
+      slot: { photo: 'Photo of the computer', speed0: '1. Without VPN — speed', loss0: '2. Without VPN — packet loss', speed1: '3. With VPN — speed', loss1: '4. With VPN — packet loss' },
       pick: 'Choose file', repick: 'Replace',
       pasteHint: 'or click here and paste a screenshot: Ctrl + V',
       photoHint: 'on a phone you can take the photo right away',
@@ -253,7 +304,7 @@
       needModel: 'Please enter your computer model (step 1).',
       waitUploads: 'Please wait until the files finish uploading.',
       missing: 'Missing: ',
-      m: { model: 'computer model', photo: 'photo of the computer', speed0: 'speedtest.net screenshot without VPN', loss0: 'packetlosstest.com screenshot without VPN', speed1: 'speedtest.net screenshot with VPN', loss1: 'packetlosstest.com screenshot with VPN' },
+      m: { model: 'computer model', photo: 'photo of the computer', speed0: 'screenshot “1. Without VPN — speed”', loss0: 'screenshot “2. Without VPN — packet loss”', speed1: 'screenshot “3. With VPN — speed”', loss1: 'screenshot “4. With VPN — packet loss”', vpn: 'VPN name', city: 'city', provider: 'internet provider', conn: 'Wi-Fi or cable' },
       missingVpn: " If you don't have a VPN, tick “I don't have a VPN”.",
       errSubmit: "Couldn't submit. Check your internet connection and try again.",
       expired: "This link has expired. Message HR and we'll send you a new one.",
@@ -336,7 +387,10 @@
     if (p.action === 'check_file') { demo.files.add(p.kind); return { ok: true, files: [...demo.files] }; }
     if (p.action === 'check_submit') {
       const need = ['photo', 'speed0', 'loss0'].concat(p.noVpn ? [] : ['speed1', 'loss1']).filter((k) => !demo.files.has(k));
-      if (!p.model) need.unshift('model');
+      const n = p.net || {};
+      const fields = [].concat(p.model ? [] : ['model'], n.city ? [] : ['city'], n.provider ? [] : ['provider'],
+        n.conn ? [] : ['conn'], p.noVpn || n.vpn ? [] : ['vpn']);
+      need.unshift(...fields);
       if (need.length) { const e = new Error('missing'); e.code = 'missing'; e.data = { missing: need, files: [...demo.files] }; throw e; }
       demo.done = true;
       return { ok: true };
@@ -472,16 +526,40 @@
   });
 
   /* ---------- отправка ---------- */
+  const NET_FIELDS = ['city', 'provider', 'tariff', 'vpn'];   // поля f-<имя>; «Wi-Fi или кабель» — переключатель conn
+  function connValue() { const r = document.querySelector('input[name=conn]:checked'); return r ? r.value : ''; }
+  function netValues() {
+    const n = { conn: connValue() };
+    NET_FIELDS.forEach((k) => { n[k] = $('f-' + k).value.trim(); });
+    if ($('f-novpn').checked) n.vpn = '';
+    return n;
+  }
+  // Чего не хватает в полях (снимки проверяет сервер — часть могли загрузить с телефона).
+  function missingFields(model, net, noVpn) {
+    const miss = [];
+    if (!model) miss.push('model');
+    if (!net.city) miss.push('city');
+    if (!net.provider) miss.push('provider');
+    if (!net.conn) miss.push('conn');
+    if (!noVpn && !net.vpn) miss.push('vpn');
+    return miss;
+  }
+  const FIELD_ID = { model: 'f-model', city: 'f-city', provider: 'f-provider', vpn: 'f-vpn' };
+  function syncVpn() { $('vpn-item').hidden = $('f-novpn').checked; }
+
   function saveDraft() {
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ model: $('f-model').value, comment: $('f-comment').value, noVpn: $('f-novpn').checked })); } catch (_) { /* приватный режим */ }
+    const d = { model: $('f-model').value, comment: $('f-comment').value, noVpn: $('f-novpn').checked, conn: connValue() };
+    NET_FIELDS.forEach((k) => { d[k] = $('f-' + k).value; });
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (_) { /* приватный режим */ }
   }
   function loadDraft() {
     try {
       const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
       if (!d) return;
-      if (d.model && !$('f-model').value) $('f-model').value = d.model;
-      if (d.comment && !$('f-comment').value) $('f-comment').value = d.comment;
+      ['model', 'comment'].concat(NET_FIELDS).forEach((k) => { if (d[k] && !$('f-' + k).value) $('f-' + k).value = d[k]; });
       if (d.noVpn) $('f-novpn').checked = true;
+      const r = d.conn && document.querySelector('input[name=conn][value=' + (d.conn === 'cable' ? 'cable' : 'wifi') + ']');
+      if (r && !connValue()) r.checked = true;
     } catch (_) { /* нет черновика */ }
   }
 
@@ -492,12 +570,20 @@
     if (!model) { formErr(t('needModel')); $('f-model').focus(); return; }
     if (KINDS.some((k) => state.busy[k])) { formErr(t('waitUploads')); return; }
     const noVpn = $('f-novpn').checked;
+    const net = netValues();
+    const lack = missingFields(model, net, noVpn);
+    if (lack.length) {
+      formErr(t('missing') + lack.map((k) => T[LANG].m[k] || k).join(', ') + '.' + (lack.includes('vpn') ? t('missingVpn') : ''));
+      const el = FIELD_ID[lack[0]] ? $(FIELD_ID[lack[0]]) : document.querySelector('input[name=conn]');
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }); }
+      return;
+    }
     const btn = $('btn-submit');
     state.submitting = true;
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span>';
     try {
-      await api({ action: 'check_submit', model, comment: $('f-comment').value.trim(), noVpn });
+      await api({ action: 'check_submit', model, comment: $('f-comment').value.trim(), noVpn, net });
       try { localStorage.removeItem(DRAFT_KEY); } catch (_) { /* не важно */ }
       show('s-done');
     } catch (e) {
@@ -506,7 +592,7 @@
         state.files = new Set(e.data.files || [...state.files]);
         KINDS.forEach(renderSlot);
         const miss = (e.data.missing || []).map((k) => T[LANG].m[k] || k);
-        formErr(t('missing') + miss.join(', ') + '.' + ((e.data.missing || []).some((k) => /1$/.test(k)) ? t('missingVpn') : ''));
+        formErr(t('missing') + miss.join(', ') + '.' + ((e.data.missing || []).some((k) => /1$|^vpn$/.test(k)) ? t('missingVpn') : ''));
         const first = (e.data.missing || []).find((k) => state.slots[k]);
         if (first) state.slots[first].node.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else {
@@ -536,9 +622,9 @@
     if (DEMO) { const f = document.createElement('div'); f.className = 'demo-flag'; f.textContent = 'DEMO'; document.body.appendChild(f); }
     $('btn-reload').addEventListener('click', () => location.reload());
     $('btn-submit').addEventListener('click', submit);
-    $('f-novpn').addEventListener('change', () => { KINDS.forEach(renderSlot); saveDraft(); });
-    $('f-model').addEventListener('input', saveDraft);
-    $('f-comment').addEventListener('input', saveDraft);
+    $('f-novpn').addEventListener('change', () => { KINDS.forEach(renderSlot); syncVpn(); saveDraft(); });
+    ['model', 'comment'].concat(NET_FIELDS).forEach((k) => $('f-' + k).addEventListener('input', saveDraft));
+    document.querySelectorAll('input[name=conn]').forEach((r) => r.addEventListener('change', saveDraft));
     if (!/^[a-z0-9]{20,40}$/.test(TOKEN) || (!API && !DEMO)) { fatal(t('noServer'), false); return; }
     let info;
     try {
@@ -554,6 +640,7 @@
     if (info.model) $('f-model').value = info.model;
     if (info.noVpn) $('f-novpn').checked = true;
     loadDraft();
+    syncVpn();
     KINDS.forEach(renderSlot);
     show('s-form');
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('s-form').hidden) refresh(); });
