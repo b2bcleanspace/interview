@@ -78,7 +78,7 @@
 <main>
   <div class="brand">
     <div class="brand-mark" aria-hidden="true">B2B</div>
-    <div>B2B Clean Space<small>Estimator · audio call with the HR team</small></div>
+    <div>B2B Clean Space<small id="role">Audio call with the HR team</small></div>
   </div>
 
   <!-- 0. Загрузка -->
@@ -90,7 +90,7 @@
   <!-- 1. Вступление -->
   <section id="s-intro" class="card" hidden>
     <h1>Audio call with the B2B Clean Space HR team</h1>
-    <p>Thank you for recording your video interview! The next step is a short audio call <b>in English</b> with the B2B Clean Space HR team, <b id="minutes">7–10</b> minutes. <b>Voice only, no video</b> — you don't need a camera. We'll clarify a couple of details and tell you about the company, the role and the payment, and you can ask your own questions.</p>
+    <p>Thank you for recording your video interview! The next step is a short audio call <b>in English</b> with the B2B Clean Space HR team, <b id="minutes">7–10</b> minutes. <b>Voice only, no video</b> — you don't need a camera. <span id="about">We'll clarify a couple of details and tell you about the company, the role and the payment</span>, and you can ask your own questions.</p>
     <ul class="tips">
       <li>Find a quiet place where nobody will distract you.</li>
       <li>Headphones with a microphone are best — we'll hear you more clearly.</li>
@@ -518,6 +518,8 @@
       st.attemptsLeft = info.attemptsLeft;
       st.provider = info.provider || 'elevenlabs';
       $('minutes').textContent = info.minutes || '7–10';
+      $('role').textContent = (info.role || 'Estimator') + ' · audio call with the HR team';
+      if (info.about) $('about').textContent = info.about;
       renderAttempts();
       show('s-intro');
       loadSdk(st.provider).catch(() => {});   // заранее, пока кандидат читает
