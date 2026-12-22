@@ -86,8 +86,8 @@
 <body>
 <main>
   <div class="brand">
-    <div class="brand-mark" aria-hidden="true">B2B</div>
-    <div>B2B Clean Space<small id="brand-role">Менеджер по продажам · видеоинтервью</small></div>
+    <div id="brand-mark" class="brand-mark" aria-hidden="true">B2B</div>
+    <div><span id="brand-name">B2B Clean Space</span><small id="brand-role">Менеджер по продажам · видеоинтервью</small></div>
   </div>
 
   <!-- 0. Загрузка -->
@@ -267,6 +267,25 @@
     });
     if (role || LANG === 'en') $('brand-role').textContent = (role ? role + ' · ' : '') + L('видеоинтервью', role ? 'video interview' : 'Video interview');
   }
+  // Своя компания и интервью на русском («МАП продаж СК», 22.12.2026): сервер присылает company, brandMark и answerLang.
+  function applyVacancy(j) {
+    const company = j.company ? String(j.company) : '';
+    if (company) {
+      document.title = document.title.replace('B2B Clean Space', company);
+      document.querySelectorAll('[data-i18n]').forEach((el) => { el.innerHTML = el.innerHTML.split('B2B Clean Space').join(company); });
+      $('brand-name').textContent = company;
+      if (j.brandMark) $('brand-mark').textContent = String(j.brandMark);
+    }
+    if (j.answerLang === 'ru') {
+      $('q-text').lang = 'ru';
+      if (LANG === 'ru') {
+        const set = (k, html) => { const el = document.querySelector('[data-i18n="' + k + '"]'); if (el) el.innerHTML = html; };
+        set('introTitle', 'Видеоинтервью');
+        set('introText', '<b id="q-count">3</b> вопроса, около <b id="q-minutes">7</b> минут. Вопрос появится на экране — ответьте на него вслух.');
+        set('tip3', 'Говорите полными предложениями и с подробностями.');
+      }
+    }
+  }
   const SCREENS = ['s-loading', 's-intro', 's-ready', 's-q', 's-finishing', 's-done', 's-fatal'];
 
   const state = {
@@ -365,6 +384,7 @@
     }
     if (j && (j.lang === 'en' || j.lang === 'ru') && j.lang !== LANG) LANG = j.lang;
     if (j && (j.role || LANG === 'en')) applyLang(j.role);
+    if (j && j.ok) applyVacancy(j);
     if (!j) return fatal(L('Не удалось связаться с сервером. Проверьте интернет и обновите страницу.', 'Could not connect to the server. Check your internet connection and reload the page.'));
     if (!j.ok) return linkProblem(j.code) || fatal(L('Ошибка сервера: ', 'Server error: ') + srvText(j.error || L('неизвестная', 'unknown')) + L('. Обновите страницу.', '. Please reload the page.'));
     if (j.stage !== 'open') return linkProblem(j.stage);
