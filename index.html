@@ -286,6 +286,7 @@
       }
     }
   }
+  const VI_SILENT_MAX = 3;   // после стольких немых записей подряд отправить всё же можно
   const SCREENS = ['s-loading', 's-intro', 's-ready', 's-q', 's-finishing', 's-done', 's-fatal'];
 
   const state = {
@@ -627,6 +628,8 @@
     $('q-progress').style.width = (state.idx / n) * 100 + '%';
     state.retakesLeft = state.retakes;
     state.blob = null;
+    state.silent = false;
+    state.silentTries = 0;
     setQState('idle');
     window.scrollTo(0, 0);
   }
@@ -645,8 +648,13 @@
     $('btn-uploading').hidden = s !== 'uploading';
     $('btn-retry').hidden = s !== 'upload-error';
     const redo = $('btn-redo');
-    redo.hidden = state.retakesLeft <= 0;
-    redo.textContent = L('Перезаписать (осталось ' + state.retakesLeft + ')', 'Re-record (' + state.retakesLeft + ' left)');
+    // 22.12.2026 (HR): ответ без голоса нельзя отправить, пока его не перезапишут. Такая перезапись — бесплатная,
+    // попытки не тратит. После 3 немых записей подряд «Отправить» возвращается: вдруг индикатор ошибся.
+    const blockSend = state.silent && state.silentTries < VI_SILENT_MAX;
+    $('btn-send').hidden = blockSend;
+    redo.hidden = state.retakesLeft <= 0 && !state.silent;
+    redo.textContent = state.silent ? L('Перезаписать', 'Re-record')
+      : L('Перезаписать (осталось ' + state.retakesLeft + ')', 'Re-record (' + state.retakesLeft + ' left)');
     if (s === 'recording' || s === 'uploading') clearErr('q-err');
   }
 
@@ -712,15 +720,22 @@
     if (pb.dataset.url) URL.revokeObjectURL(pb.dataset.url);
     pb.dataset.url = URL.createObjectURL(state.blob);
     pb.src = pb.dataset.url;
+    state.silent = !!(state.blobAudio && state.blobAudio.voiced < 5);
+    if (state.silent) state.silentTries += 1;
     setQState('recorded');
-    if (state.blobAudio && state.blobAudio.voiced < 5) {
-      err('q-err', L('Похоже, микрофон не записал голос. Проверьте, что он не закрыт и разрешён, и перезапишите ответ.', 'It looks like the microphone did not record your voice. Check that it is not covered and is allowed, then re-record your answer.'));
+    if (state.silent && state.silentTries < VI_SILENT_MAX) {
+      err('q-err', L('В записи не слышно голоса, поэтому её нельзя отправить. Проверьте, что микрофон не закрыт и разрешён, и перезапишите ответ — это не тратит ваши попытки.',
+        'There is no voice in this recording, so it cannot be submitted. Check that the microphone is not covered and is allowed, then re-record your answer — this does not use up your re-record attempts.'));
+    } else if (state.silent) {
+      err('q-err', L('В записи снова не слышно голоса. Если вы точно говорили, отправьте ответ; если нет — перезапишите его.',
+        'Again, there is no voice in this recording. If you did speak, submit the answer; if not, please re-record it.'));
     }
   }
 
   function onRedo() {
-    if (state.retakesLeft <= 0) return;
-    state.retakesLeft -= 1;
+    if (state.silent) state.silent = false;   // немую запись перезаписывают бесплатно
+    else if (state.retakesLeft <= 0) return;
+    else state.retakesLeft -= 1;
     state.blob = null;
     clearErr('q-err');
     setQState('idle');
@@ -728,6 +743,7 @@
 
   async function sendAnswer() {
     if (!state.blob || state.busy) return;
+    if (state.silent && state.silentTries < VI_SILENT_MAX) return;
     state.busy = true;
     setQState('uploading');
     $('upl-size').textContent = (state.blob.size / 1048576).toFixed(1) + L(' МБ', ' MB');
