@@ -88,8 +88,8 @@
 <body>
 <main>
   <div class="brand">
-    <div class="brand-mark" aria-hidden="true">B2B</div>
-    <div>B2B Clean Space<small data-t="brandSub">Проверка рабочего места</small></div>
+    <div class="brand-mark" id="brand-mark" aria-hidden="true">B2B</div>
+    <div><span id="brand-name">B2B Clean Space</span><small data-t="brandSub">Проверка рабочего места</small></div>
   </div>
 
   <!-- 0. Загрузка -->
@@ -324,6 +324,7 @@
   if (/^[A-Za-z0-9_-]{20,140}$/.test(dep)) API = 'https://script.google.com/macros/s/' + dep + '/exec';
   if (LOCAL && params.get('api')) API = params.get('api');   // локальный стенд
   let LANG = params.get('l') === 'en' ? 'en' : 'ru';
+  let COMPANY = 'B2B Clean Space';   // своё название присылает сервер (company, brandMark)
   const $ = (id) => document.getElementById(id);
   const SCREENS = ['s-loading', 's-form', 's-done', 's-fatal'];
   const t = (k) => T[LANG][k];
@@ -345,7 +346,7 @@
   /* ---------- тексты ---------- */
   function applyTexts() {
     document.documentElement.lang = LANG;
-    document.title = t('title') + ' · B2B Clean Space';
+    document.title = t('title') + ' · ' + COMPANY;
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
     document.querySelectorAll('[data-th]').forEach((el) => { el.innerHTML = t(el.dataset.th); });   // только свои строки из T
     $('f-model').placeholder = LANG === 'en' ? 'Lenovo IdeaPad 5, Intel Core i5, 16 GB' : 'Lenovo IdeaPad 5, Intel Core i5, 16 ГБ';
@@ -632,6 +633,12 @@
     } catch (e) {
       fatal(t('loadErr'), true);
       return;
+    }
+    if (info && info.company) {   // «МАП осмотр СК»: в шапке «Сервис-Комфорт»
+      COMPANY = String(info.company);
+      $('brand-name').textContent = COMPANY;
+      $('brand-mark').textContent = info.brandMark || COMPANY.slice(0, 2);
+      document.title = t('title') + ' · ' + COMPANY;
     }
     if (info && info.lang && T[info.lang] && info.lang !== LANG) { LANG = info.lang; applyTexts(); }
     if (info && info.intro) { const p = document.querySelector('[data-t=intro]'); if (p) p.textContent = info.intro; }   // своё вступление вакансии

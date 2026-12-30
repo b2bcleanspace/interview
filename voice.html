@@ -568,7 +568,7 @@
   /* ---------- старт страницы ---------- */
   async function init() {
     $('demo-flag').hidden = !DEMO;
-    if (/^vomsk/.test(TOKEN) || (DEMO && params.get('l') === 'ru')) setRussian();   // ошибки до ответа сервера — тоже по-русски
+    if (/^vo(msk|osk)/.test(TOKEN) || (DEMO && params.get('l') === 'ru')) setRussian();   // ошибки до ответа сервера — тоже по-русски
     $('btn-start').onclick = () => {
       if (!$('f-consent').checked) return err('intro-err', L('needConsent', 'Please tick the consent box to start.'));
       primeAudio();
