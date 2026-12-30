@@ -90,7 +90,7 @@
   <!-- 1. Вступление -->
   <section id="s-intro" class="card" hidden>
     <h1 data-t="introTitle">Audio call with the B2B Clean Space HR team</h1>
-    <p data-t="introText">Thank you for recording your video interview! The next step is a short audio call <b>in English</b> with the B2B Clean Space HR team, <b id="minutes">7–10</b> minutes. <b>Voice only, no video</b> — you don't need a camera. <span id="about">We'll clarify a couple of details and tell you about the company, the role and the payment</span>, and you can ask your own questions.</p>
+    <p data-t="introText">Thank you for recording your video interview! The next step is a short audio call <b id="talk-lang">in English</b> with the B2B Clean Space HR team, <b id="minutes">7–10</b> minutes. <b>Voice only, no video</b> — you don't need a camera. <span id="about">We'll clarify a couple of details and tell you about the company, the role and the payment</span>, and you can ask your own questions.</p>
     <ul class="tips">
       <li data-t="tip1">Find a quiet place where nobody will distract you.</li>
       <li data-t="tip2">Headphones with a microphone are best — we'll hear you more clearly.</li>
@@ -224,6 +224,12 @@
     $('brand-name').textContent = COMPANY;
     $('brand-mark').textContent = (info && info.brandMark) || 'СК';
     $('role').textContent = 'Аудиозвонок с HR-отделом';
+  }
+
+  /** Страница остаётся на английском, но разговор — на русском. */
+  function russianTalk() {
+    $('talk-lang').textContent = 'in Russian';
+    $('call-hint').textContent = 'The call is in Russian. If you didn\'t catch a question, just ask: «Повторите, пожалуйста».';
   }
 
   const params = new URLSearchParams(location.search);
@@ -587,6 +593,7 @@
       st.attemptsLeft = info.attemptsLeft;
       st.provider = info.provider || 'elevenlabs';
       if (info.lang === 'ru') setRussian(info);
+      else if (info.talkLang === 'ru') russianTalk();   // «МАП осмотр B2B»: страница на английском, разговор на русском
       $('minutes').textContent = info.minutes || '7–10';
       $('role').textContent = L('role', '{role} · audio call with the HR team', { role: info.role || 'Estimator' });
       if (info.about) $('about').textContent = info.about;

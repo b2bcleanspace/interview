@@ -634,6 +634,7 @@
       return;
     }
     if (info && info.lang && T[info.lang] && info.lang !== LANG) { LANG = info.lang; applyTexts(); }
+    if (info && info.intro) { const p = document.querySelector('[data-t=intro]'); if (p) p.textContent = info.intro; }   // своё вступление вакансии
     if (!info || !info.ok) { if (!linkProblem(info && info.code)) fatal(t('loadErr'), true); return; }
     if (info.stage !== 'open') { linkProblem(info.stage); return; }
     (info.files || []).forEach((k) => state.files.add(k));
